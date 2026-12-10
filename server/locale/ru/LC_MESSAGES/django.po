@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:06+0000\n"
+"POT-Creation-Date: 2026-12-10 04:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,9 +16,9 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
-"%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n"
-"%100>=11 && n%100<=14)? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
 #: account/admin.py:18
 msgid "Personal info"
@@ -367,8 +367,8 @@ msgid ""
 "- tournament rating table: %(rating_link)s"
 msgstr ""
 "Этап подтверждения начался! Для подтверждения участия перейдите в канал "
-"%(confirmation_channel)s и отправьте команду \"/me <ваш ник на mahjongsoul>"
-"\". \n"
+"%(confirmation_channel)s и отправьте команду \"/me <ваш ник на "
+"mahjongsoul>\". \n"
 "Этап завершится в %(confirmation_end_time)s %(timezone)s.\n"
 "\n"
 " Полезные ссылки:\n"
@@ -589,7 +589,7 @@ msgstr ""
 "3. Текущие игры:\n"
 " <%(current_games_link)s> \n"
 
-#: player/models.py:46
+#: player/models.py:47
 msgid "Substitution player"
 msgstr "Игрок замены"
 
@@ -617,19 +617,19 @@ msgstr "Название [ru]"
 msgid "Name [en]"
 msgstr "Название [en]"
 
-#: system/tournament_admin/forms.py:24
+#: system/tournament_admin/forms.py:24 wiki/forms.py:21 wiki/models.py:16
 msgid "Slug"
 msgstr "URL префикс"
 
 #: system/tournament_admin/forms.py:25
 #: templates/tournament/_current_tournaments_table.html:12
-#: tournament/models.py:566
+#: tournament/models.py:558
 msgid "Start date"
 msgstr "Дата начала"
 
 #: system/tournament_admin/forms.py:26
 #: templates/tournament/_current_tournaments_table.html:13
-#: tournament/models.py:569
+#: tournament/models.py:561
 msgid "End date"
 msgstr "Дата окончания"
 
@@ -742,7 +742,7 @@ msgstr "Настройки аккаунта"
 msgid "Under development!"
 msgstr "В разработке!"
 
-#: templates/base.html:35 templates/website/home.html:5
+#: templates/base.html:35 templates/website/home.html:5 wiki/models.py:58
 msgid "Mahjong portal"
 msgstr "Маджонг портал"
 
@@ -812,7 +812,15 @@ msgstr "Клубы"
 msgid "Titles"
 msgstr "Титулы"
 
-#: templates/base.html:102 tournament/models.py:288 tournament/models.py:308
+#: templates/base.html:98 templates/wiki/home.html:5
+#: templates/wiki/home.html:12 templates/wiki/page_detail.html:14
+#: templates/wiki/page_diff.html:12 templates/wiki/page_form.html:12
+#: templates/wiki/page_history.html:12 templates/wiki/page_missing.html:5
+#: templates/wiki/page_missing.html:13
+msgid "Wiki"
+msgstr "Вики"
+
+#: templates/base.html:102 tournament/models.py:280 tournament/models.py:300
 msgid "Online"
 msgstr "Онлайн"
 
@@ -849,7 +857,7 @@ msgid "Yakumans from tenhou.net"
 msgstr "Якуманы с tenhou.net"
 
 #: templates/base.html:114 templates/tournament/application.html:88
-#: tournament/models.py:614
+#: tournament/models.py:606
 msgid "Other"
 msgstr "Другое"
 
@@ -1042,8 +1050,8 @@ msgstr "Риичи маджонг клубы"
 #: templates/tournament/_tournaments_table.html:17
 #: templates/tournament/announcement.html:105
 #: templates/tournament_admin/tournament_manage.html:119
-#: templates/website/search.html:19 tournament/models.py:438
-#: tournament/models.py:478 tournament/models.py:521 tournament/models.py:562
+#: templates/website/search.html:19 tournament/models.py:430
+#: tournament/models.py:470 tournament/models.py:513 tournament/models.py:554
 msgid "City"
 msgstr "Город"
 
@@ -1231,6 +1239,7 @@ msgstr "Дата последней игры"
 #: templates/player/tenhou.html:905 templates/player/tournaments.html:25
 #: templates/rating/dates.html:16 templates/tenhou/latest_yakumans.html:18
 #: templates/tournament/_tournaments_table.html:12
+#: templates/wiki/page_history.html:46
 msgid "Date"
 msgstr "Дата"
 
@@ -1817,11 +1826,11 @@ msgstr "Участники"
 msgid "Majsoul nickname"
 msgstr "Ник на Mahjong Soul"
 
-#: templates/tournament/announcement.html:110 tournament/models.py:480
+#: templates/tournament/announcement.html:110 tournament/models.py:472
 msgid "Ronin ID"
 msgstr "Ronin ID"
 
-#: templates/tournament/announcement.html:112 tournament/models.py:479
+#: templates/tournament/announcement.html:112 tournament/models.py:471
 msgid "Tenhou.net nickname"
 msgstr "Ник на tenhou.net"
 
@@ -1846,8 +1855,8 @@ msgstr "Ваша заявка была сохранена! Мы свяжемся
 msgid "Main info"
 msgstr "Основная информация"
 
-#: templates/tournament/application.html:36 tournament/models.py:452
-#: tournament/models.py:496 tournament/models.py:542 tournament/models.py:621
+#: templates/tournament/application.html:36 tournament/models.py:444
+#: tournament/models.py:488 tournament/models.py:534 tournament/models.py:613
 msgid "Additional info"
 msgstr "Дополнительная информация"
 
@@ -1887,6 +1896,7 @@ msgstr "Предстоящие турниры"
 
 #: templates/tournament/list.html:56
 #: templates/tournament_admin/managed_tournaments.html:61
+#: templates/wiki/_sidebar.html:11
 msgid "Nothing here"
 msgstr "Ничего нет"
 
@@ -1992,6 +2002,7 @@ msgid "Edit tournament information"
 msgstr "Редактирование информации о турнире"
 
 #: templates/tournament_admin/tournament_manage.html:85
+#: templates/wiki/page_detail.html:36
 msgid "Edit"
 msgstr "Редактировать"
 
@@ -2024,7 +2035,7 @@ msgid "Registered at"
 msgstr "Дата регистрации"
 
 #: templates/tournament_admin/tournament_manage.html:125
-#: tournament/models.py:440
+#: tournament/models.py:432
 msgid "Phone"
 msgstr "Телефон"
 
@@ -2042,7 +2053,7 @@ msgid "Notes edit"
 msgstr "Редактировать примечания"
 
 #: templates/tournament_admin/tournament_manage.html:204
-#: tournament/models.py:599 tournament/models.py:610
+#: tournament/models.py:591 tournament/models.py:602
 msgid "Yes"
 msgstr "Да"
 
@@ -2166,9 +2177,83 @@ msgstr "Отбор на Чемпионат Мира 2025 года"
 msgid "List of players sorted by RR rating (on 3st February 2025)"
 msgstr "Рейтинг RR на 3 февраля 2025 года."
 
-#: templates/wiki/home.html:5
-msgid "Wiki"
+#: templates/wiki/_sidebar.html:2 templates/wiki/_sidebar.html:3
+msgid "Pages"
+msgstr "Страницы"
+
+#: templates/wiki/_sidebar.html:14 wiki/views.py:91
+msgid "Create page"
+msgstr "Создать страницу"
+
+#: templates/wiki/home.html:15 templates/wiki/page_missing.html:22
+msgid "This page has no version in this language yet."
+msgstr "У этой страницы пока нет версии на этом языке."
+
+#: templates/wiki/home.html:17 templates/wiki/page_missing.html:24
+msgid "Create"
+msgstr "Создать"
+
+#: templates/wiki/page_detail.html:30
+msgid "Last edited by"
+msgstr "Последняя правка:"
+
+#: templates/wiki/page_detail.html:38 templates/wiki/page_diff.html:16
+#: templates/wiki/page_history.html:5 templates/wiki/page_history.html:16
+#: templates/wiki/page_history.html:34
+msgid "History"
+msgstr "История"
+
+#: templates/wiki/page_diff.html:5 templates/wiki/page_diff.html:23
+#, python-format
+msgid "Changes in revision %(number)s"
+msgstr "Изменения в версии %(number)s"
+
+#: templates/wiki/page_form.html:26
+msgid "Someone else saved this page while you were editing it."
+msgstr "Пока вы редактировали страницу, её сохранил кто-то другой."
+
+#: templates/wiki/page_form.html:27
+msgid "See the current version"
+msgstr "Посмотреть текущую версию"
+
+#: templates/wiki/page_form.html:28
+msgid "what changed"
+msgstr "что изменилось"
+
+#: templates/wiki/page_form.html:29
+msgid ""
+"Your draft is kept below. Saving it again will replace the current version."
 msgstr ""
+"Ваш черновик сохранён ниже. Если сохранить его ещё раз, он заменит текущую "
+"версию."
+
+#: templates/wiki/page_form.html:39
+msgid "Save"
+msgstr "Сохранить"
+
+#: templates/wiki/page_form.html:40
+msgid "Cancel"
+msgstr "Отмена"
+
+#: templates/wiki/page_history.html:44 wiki/forms.py:10 wiki/models.py:37
+msgid "Title"
+msgstr "Заголовок"
+
+#: templates/wiki/page_history.html:45 wiki/models.py:45
+msgid "Author"
+msgstr "Автор"
+
+#: templates/wiki/page_history.html:47 wiki/forms.py:17 wiki/models.py:39
+msgid "Comment"
+msgstr "Комментарий"
+
+#: templates/wiki/page_history.html:60
+msgid "Changes"
+msgstr "Изменения"
+
+#: templates/wiki/page_history.html:65
+msgid "Revert"
+msgstr "Откатить"
 
 #: templates/yagi_keiji_cup/yagi_keiji_cup.html:18
 msgid "Tenhou tournament"
@@ -2217,8 +2302,8 @@ msgid "games count"
 msgstr "игр сыграно"
 
 #: tournament/forms.py:26 tournament/forms.py:47 tournament/forms.py:119
-#: tournament/models.py:459 tournament/models.py:494 tournament/models.py:540
-#: tournament/models.py:623
+#: tournament/models.py:451 tournament/models.py:486 tournament/models.py:532
+#: tournament/models.py:615
 msgid "I allow to store my personal data"
 msgstr "Я разрешаю сбор моих персональных данных, их хранение и обработку"
 
@@ -2252,187 +2337,187 @@ msgstr ""
 "Турнир Ronin должен быть онлайн-турниром с регистрацией через Pantheon и без "
 "Majsoul."
 
-#: tournament/models.py:162
+#: tournament/models.py:161
 msgid "Pantheon registration should be enabled for online tournaments only."
 msgstr ""
 "Регистрация через Pantheon должна быть включена только для онлайн турниров."
 
-#: tournament/models.py:167
+#: tournament/models.py:164
 msgid "Confirm code allowed for online tournaments only."
 msgstr "Код подтверждения может быть включен только для онлайн турниров."
 
-#: tournament/models.py:172
+#: tournament/models.py:167
 msgid "Pantheon registration should be enabled for online tournaments."
 msgstr "Для онлайн турнира должна быть включена регистрация через Pantheon."
 
-#: tournament/models.py:177
+#: tournament/models.py:170
 msgid "Required attached online config for online tournament."
 msgstr "Для онлайн турниров должна быть задана онлайн конфигурация."
 
-#: tournament/models.py:240
+#: tournament/models.py:232
 msgid "pre announcement"
 msgstr "предварительный анонс"
 
-#: tournament/models.py:243
+#: tournament/models.py:235
 msgid "registration closed"
 msgstr "регистрация закрыта"
 
-#: tournament/models.py:246
+#: tournament/models.py:238
 msgid "premoderation"
 msgstr "премодерация"
 
-#: tournament/models.py:249 tournament/models.py:252
+#: tournament/models.py:241 tournament/models.py:244
 msgid "open registration"
 msgstr "свободная регистрация"
 
-#: tournament/models.py:274
+#: tournament/models.py:266
 #, python-format
 msgid "Applied in %(rating_type)s rating."
 msgstr "Учтен в %(rating_type)s рейтинге."
 
-#: tournament/models.py:290 tournament/models.py:310
+#: tournament/models.py:282 tournament/models.py:302
 msgid "Offline"
 msgstr "Оффлайн"
 
-#: tournament/models.py:436 tournament/models.py:476 tournament/models.py:519
+#: tournament/models.py:428 tournament/models.py:468 tournament/models.py:511
 msgid "First name"
 msgstr "Имя"
 
-#: tournament/models.py:437 tournament/models.py:477 tournament/models.py:520
+#: tournament/models.py:429 tournament/models.py:469 tournament/models.py:512
 msgid "Last name"
 msgstr "Фамилия"
 
-#: tournament/models.py:440 tournament/models.py:445 tournament/models.py:485
-#: tournament/models.py:531
+#: tournament/models.py:432 tournament/models.py:437 tournament/models.py:477
+#: tournament/models.py:523
 msgid "It will be visible only to the administrator"
 msgstr "Он будет показан только администратору"
 
-#: tournament/models.py:444
+#: tournament/models.py:436
 msgid "Additional contact. Optional"
 msgstr "Альтернативный способ связи. Опционально"
 
-#: tournament/models.py:484 tournament/models.py:530
+#: tournament/models.py:476 tournament/models.py:522
 msgid "Your contact (email, phone, etc.)"
 msgstr "Контактные данные (почта, телефон, т.п.)"
 
-#: tournament/models.py:561
+#: tournament/models.py:553
 msgid "Tournament name"
 msgstr "Название турнира"
 
-#: tournament/models.py:564
+#: tournament/models.py:556
 msgid "Tournament type"
 msgstr "Желаемый тип турнира"
 
-#: tournament/models.py:572
+#: tournament/models.py:564
 msgid "Leave empty if tournament has one day"
 msgstr "Оставьте пустым если турнир однодневный"
 
-#: tournament/models.py:574
+#: tournament/models.py:566
 msgid "Address"
 msgstr "Адрес"
 
-#: tournament/models.py:574
+#: tournament/models.py:566
 msgid "How to reach your tournament venue"
 msgstr ""
 "Расскажите как добрать до места проведения турнира на общественном транспорте"
 
-#: tournament/models.py:576
+#: tournament/models.py:568
 msgid "Link to additional tournament information"
 msgstr "Ссылка на дополнительную информацию (например группа в контакте)"
 
-#: tournament/models.py:579
+#: tournament/models.py:571
 msgid "Organizer name"
 msgstr "ФИО организатора"
 
-#: tournament/models.py:580
+#: tournament/models.py:572
 msgid "Organizer phone"
 msgstr "Телефон организатора"
 
-#: tournament/models.py:583
+#: tournament/models.py:575
 msgid "Organizer additional contact"
 msgstr "Дополнительный способ связи"
 
-#: tournament/models.py:586 tournament/models.py:596
+#: tournament/models.py:578 tournament/models.py:588
 msgid "Email, link to vk or something else"
 msgstr "Почта, страница в vk или что-то другое"
 
-#: tournament/models.py:589
+#: tournament/models.py:581
 msgid "Referee name"
 msgstr "ФИО судьи"
 
-#: tournament/models.py:590
+#: tournament/models.py:582
 msgid "Referee phone"
 msgstr "Телефон судьи"
 
-#: tournament/models.py:593
+#: tournament/models.py:585
 msgid "Referee additional contact"
 msgstr "Дополнительный способ связи"
 
-#: tournament/models.py:599 tournament/models.py:610
+#: tournament/models.py:591 tournament/models.py:602
 msgid "No"
 msgstr "Нет"
 
-#: tournament/models.py:599
+#: tournament/models.py:591
 msgid "Referee english"
 msgstr "Владение английским языком у главного судьи"
 
-#: tournament/models.py:603
+#: tournament/models.py:595
 msgid "Max number of participants"
 msgstr "Предполагаемое максимальное  количество участников"
 
-#: tournament/models.py:605
+#: tournament/models.py:597
 msgid "Number of hanchans"
 msgstr "Количество ханчанов"
 
-#: tournament/models.py:607
+#: tournament/models.py:599
 msgid "Entry fee"
 msgstr "Стоимость взноса"
 
-#: tournament/models.py:607
+#: tournament/models.py:599
 msgid "Leave empty if it is free tournament"
 msgstr "Оставьте пустым если турнир бесплатный"
 
-#: tournament/models.py:610
+#: tournament/models.py:602
 msgid "Pantheon needed"
 msgstr "Потребуется ли система “Пантеон” на турнире"
 
-#: tournament/models.py:613
+#: tournament/models.py:605
 msgid "Tournament rules"
 msgstr "Турнирные правила"
 
-#: tournament/models.py:614
+#: tournament/models.py:606
 msgid "EMA"
 msgstr "EMA"
 
-#: tournament/models.py:614
+#: tournament/models.py:606
 msgid "WRC"
 msgstr "WRC"
 
-#: tournament/models.py:614
+#: tournament/models.py:606
 msgid "JPML-A"
 msgstr "JPML-A"
 
-#: tournament/models.py:614
+#: tournament/models.py:606
 msgid "JPML-B"
 msgstr "JPML-B"
 
-#: tournament/models.py:618
+#: tournament/models.py:610
 msgid "Open"
 msgstr "Открытая"
 
-#: tournament/models.py:618
+#: tournament/models.py:610
 msgid "Closed"
 msgstr "Закрытая"
 
-#: tournament/models.py:618
+#: tournament/models.py:610
 msgid "Limited"
 msgstr "Ограниченая"
 
-#: tournament/models.py:618
+#: tournament/models.py:610
 msgid "Registration type"
 msgstr "Тип регистрации"
 
-#: tournament/models.py:621
+#: tournament/models.py:613
 msgid "More information about tournament"
 msgstr ""
 "Указывается наличие опциональных изменений под выбранные правила. Если тип "
@@ -2524,3 +2609,201 @@ msgstr "Цуисо"
 #: utils/tenhou/yakuman_list.py:20
 msgid "Kazoe yakuman"
 msgstr "Казоэ"
+
+#: wiki/forms.py:12 wiki/models.py:38
+msgid "Content"
+msgstr "Текст"
+
+#: wiki/forms.py:28
+msgid "This address is reserved"
+msgstr "Этот адрес зарезервирован"
+
+#: wiki/models.py:15
+msgid "Language"
+msgstr "Язык"
+
+#: wiki/models.py:35
+msgid "Page"
+msgstr "Страница"
+
+#: wiki/models.py:36
+msgid "Number"
+msgstr "Номер"
+
+#: wiki/models.py:61
+#, python-format
+msgid "User #%(id)s"
+msgstr "Пользователь #%(id)s"
+
+#: wiki/views.py:87
+msgid "A page with this address already exists"
+msgstr "Страница с таким адресом уже существует"
+
+#: wiki/views.py:91
+msgid "Create translation"
+msgstr "Создать перевод"
+
+#: wiki/views.py:99
+msgid "Edit page"
+msgstr "Редактировать страницу"
+
+#: wiki/views.py:180
+#, python-format
+msgid "Reverted to revision %(number)s"
+msgstr "Откат к версии %(number)s"
+
+#: wiki/views.py:191
+msgid "The page was changed by someone else; nothing was reverted"
+msgstr "Страницу изменил кто-то другой; откат не выполнен"
+
+#: wiki/forms.py:18 wiki/models.py:17
+msgid "Parent page"
+msgstr "Родительская страница"
+
+#: templates/wiki/page_delete.html:5 templates/wiki/page_delete.html:19
+#: templates/wiki/page_delete.html:24
+msgid "Delete page"
+msgstr "Удалить страницу"
+
+#: templates/wiki/page_delete.html:29
+msgid "The page will disappear from the wiki. Its history is kept, and editing the page or reverting it to an earlier revision restores it."
+msgstr "Страница исчезнет из вики. История правок сохранится; чтобы восстановить страницу, отредактируйте ее или откатите к прежней версии."
+
+#: templates/wiki/page_delete.html:33
+msgid "Its child pages will move to the top level:"
+msgstr "Дочерние страницы переместятся на верхний уровень:"
+
+#: wiki/views.py:225
+#, python-format
+msgid "Page \"%(title)s\" was deleted"
+msgstr "Страница «%(title)s» удалена"
+
+#: templates/wiki/_sidebar.html:13 templates/wiki/all_changes.html:5
+#: templates/wiki/all_changes.html:13 templates/wiki/all_changes.html:19
+msgid "All changes"
+msgstr "Все правки"
+
+#: templates/wiki/all_changes.html:58
+msgid "Newer changes"
+msgstr "Более новые"
+
+#: templates/wiki/all_changes.html:63
+msgid "Older changes"
+msgstr "Более старые"
+
+#: wiki/models.py:56 templates/wiki/page_history.html:58
+#: templates/wiki/all_changes.html:37
+msgid "Deleted"
+msgstr "Удалена"
+
+#: wiki/views.py:247
+msgid "Page deleted"
+msgstr "Страница удалена"
+
+#: templates/wiki/page_diff.html:22
+msgid "The page was deleted in this revision."
+msgstr "В этой версии страница была удалена."
+
+#: templates/wiki/page_missing.html:23
+msgid "This page was deleted."
+msgstr "Эта страница удалена."
+
+#: templates/wiki/page_missing.html:26
+msgid "Restore"
+msgstr "Восстановить"
+
+#: templates/wiki/page_form.html
+msgid "text"
+msgstr "текст"
+
+#: templates/wiki/page_form.html
+msgid "Column"
+msgstr "Столбец"
+
+#: templates/wiki/page_form.html
+msgid "Loading…"
+msgstr "Загрузка…"
+
+#: templates/wiki/page_form.html
+msgid "Nothing to preview"
+msgstr "Нечего показать"
+
+#: templates/wiki/page_form.html
+msgid "Could not load the preview. Try again."
+msgstr "Не удалось загрузить предпросмотр. Попробуйте еще раз."
+
+#: templates/wiki/page_form.html
+msgid "Write"
+msgstr "Редактор"
+
+#: templates/wiki/page_form.html
+msgid "Preview"
+msgstr "Предпросмотр"
+
+#: templates/wiki/page_form.html
+msgid "Formatting"
+msgstr "Форматирование"
+
+#: templates/wiki/page_form.html
+msgid "Bold"
+msgstr "Жирный"
+
+#: templates/wiki/page_form.html
+msgid "Italic"
+msgstr "Курсив"
+
+#: templates/wiki/page_form.html
+msgid "Heading"
+msgstr "Заголовок раздела"
+
+#: templates/wiki/page_form.html
+msgid "Link"
+msgstr "Ссылка"
+
+#: templates/wiki/page_form.html
+msgid "Quote"
+msgstr "Цитата"
+
+#: templates/wiki/page_form.html
+msgid "Code"
+msgstr "Код"
+
+#: templates/wiki/page_form.html
+msgid "Bulleted list"
+msgstr "Маркированный список"
+
+#: templates/wiki/page_form.html
+msgid "Numbered list"
+msgstr "Нумерованный список"
+
+#: templates/wiki/page_form.html
+msgid "Table"
+msgstr "Таблица"
+
+#: wiki/forms.py
+msgid "Page address"
+msgstr "Адрес страницы"
+
+#: wiki/forms.py
+msgid "Built from the title, can be changed. Latin letters, digits and hyphens."
+msgstr "Заполняется по заголовку, можно изменить. Латинские буквы, цифры и дефисы."
+
+#: wiki/forms.py
+msgid "For example: Scoring"
+msgstr "Например: Подсчет очков"
+
+#: wiki/forms.py
+msgid "Page text in Markdown"
+msgstr "Текст страницы в формате Markdown"
+
+#: wiki/forms.py
+msgid "Briefly describe what you changed"
+msgstr "Кратко опишите, что изменили"
+
+#: wiki/forms.py
+msgid "for-example-scoring"
+msgstr "podschet-ochkov"
+
+#: templates/wiki/page_form.html
+msgid "Tiles"
+msgstr "Тайлы"

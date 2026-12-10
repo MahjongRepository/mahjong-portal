@@ -36,6 +36,7 @@ DEBUG = os.environ.get("DEBUG", "").lower() == "true"
 
 AUTO_BOT_TOKEN = os.environ.get("AUTO_BOT_TOKEN", None)
 EXTERNAL_QUERY_SECRET = os.environ.get("EXTERNAL_QUERY_SECRET", None)
+WIKI_TILES_URL = os.environ.get("WIKI_TILES_URL", "https://ronin.mahjong.click/api/tiles/")
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "").split(",")
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -77,6 +78,7 @@ INSTALLED_APPS = [
     "ema",
     "league",
     "yagi_keiji_cup",
+    "wiki",
 ]
 
 MIDDLEWARE = [

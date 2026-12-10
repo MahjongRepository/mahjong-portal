@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% blocktrans with number=revision.number %}Changes in revision {{ number }}{% endblocktrans %}
+{% endblock %}
+
+{% block content %}
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
+                {% for ancestor in ancestors %}
+                    <li class="breadcrumb-item"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.title|default:ancestor.slug }}</a></li>
+                {% endfor %}
+                {% if wiki_page.slug != 'home' %}
+                    <li class="breadcrumb-item"><a href="{{ wiki_page.get_absolute_url }}">{{ revision.title }}</a></li>
+                {% endif %}
+                <li class="breadcrumb-item"><a href="{% url 'wiki_page_history' wiki_page.slug %}">{% trans 'History' %}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ revision.number }}</li>
+            </ol>
+        </nav>
+
+        {% if revision.deleted %}
+            <div class="alert alert-danger">{% trans 'The page was deleted in this revision.' %}</div>
+        {% endif %}
+
+        <header class="wiki-header">
+            <div>
+                <h1>{% blocktrans with number=revision.number %}Changes in revision {{ number }}{% endblocktrans %}</h1>
+                <p class="wiki-meta">
+                    {% include 'wiki/_revision_author.html' %}, {{ revision.created_on|date:SHORT_DATE_FORMAT }}{% if revision.comment %}: {{ revision.comment }}{% endif %}
+                </p>
+            </div>
+        </header>
+
+        <pre class="wiki-diff">{% for cls, line in diff_lines %}<span class="diff-{{ cls }}">{{ line }}</span>{% endfor %}</pre>
+    </div>
+{% endblock %}

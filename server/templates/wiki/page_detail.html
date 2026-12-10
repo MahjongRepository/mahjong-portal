@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}
+    {{ revision.title }}
+{% endblock %}
+
+{% block content %}
+    <div class="row g-4 g-lg-5">
+        <div class="col-md-8 col-lg-9">
+            <nav aria-label="breadcrumb"{% if wiki_page.slug == 'home' %} class="invisible" aria-hidden="true"{% endif %}>
+                <ol class="breadcrumb small">
+                    {% if wiki_page.slug == 'home' %}
+                        <li class="breadcrumb-item">{% trans 'Wiki' %}</li>
+                    {% else %}
+                        <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
+                        {% for ancestor in ancestors %}
+                            <li class="breadcrumb-item"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.title|default:ancestor.slug }}</a></li>
+                        {% endfor %}
+                        <li class="breadcrumb-item active d-none d-md-block" aria-current="page">{{ revision.title }}</li>
+                    {% endif %}
+                </ol>
+            </nav>
+
+            {% for message in messages %}
+                <div class="alert alert-success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            <header class="wiki-header">
+                <div>
+                    <h1>{{ revision.title }}</h1>
+                    <p class="wiki-meta">
+                        {% trans 'Last edited by' %} {% include 'wiki/_revision_author.html' %},
+                        {{ revision.created_on|date:SHORT_DATE_FORMAT }}
+                    </p>
+                </div>
+                <div class="wiki-actions">
+                    {% if user.is_authenticated %}
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'wiki_page_edit' wiki_page.slug %}">{% trans 'Edit' %}</a>
+                    {% endif %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'wiki_page_history' wiki_page.slug %}">{% trans 'History' %}</a>
+                    {% if user.is_superuser and wiki_page.slug != 'home' %}
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'wiki_page_delete' wiki_page.slug %}">{% trans 'Delete' %}</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <div class="wiki-content">
+                {{ content }}
+            </div>
+        </div>
+        <aside class="col-md-4 col-lg-3">
+            {% include 'wiki/_sidebar.html' %}
+        </aside>
+    </div>
+{% endblock %}
