@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'Delete page' %}
+{% endblock %}
+
+{% block content %}
+    <div class="wiki-form">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
+                {% for ancestor in ancestors %}
+                    <li class="breadcrumb-item"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.title|default:ancestor.slug }}</a></li>
+                {% endfor %}
+                {% if wiki_page.slug != 'home' %}
+                    <li class="breadcrumb-item"><a href="{{ wiki_page.get_absolute_url }}">{{ title }}</a></li>
+                {% endif %}
+                <li class="breadcrumb-item active" aria-current="page">{% trans 'Delete page' %}</li>
+            </ol>
+        </nav>
+
+        <header class="wiki-header">
+            <h1>{% trans 'Delete page' %}</h1>
+        </header>
+
+        <div class="alert alert-danger">
+            <p class="fw-semibold">{{ title }}</p>
+            <p class="mb-0">{% trans 'The page will disappear from the wiki. Its history is kept, and editing the page or reverting it to an earlier revision restores it.' %}</p>
+        </div>
+
+        {% if children %}
+            <p>{% trans 'Its child pages will move to the top level:' %}</p>
+            <ul>
+                {% for child in children %}
+                    <li><a href="{{ child.get_absolute_url }}">{{ child.title|default:child.slug }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" class="d-flex justify-content-end gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="base_number" value="{{ base_number }}">
+            <a class="btn btn-outline-secondary" href="{{ wiki_page.get_absolute_url }}">{% trans 'Cancel' %}</a>
+            <button type="submit" class="btn btn-danger">{% trans 'Delete' %}</button>
+        </form>
+    </div>
+{% endblock %}
