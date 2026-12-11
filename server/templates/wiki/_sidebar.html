@@ -1,0 +1,17 @@
+{% load i18n %}
+<nav class="wiki-sidebar" aria-label="{% trans 'Pages' %}">
+    <h2 class="wiki-sidebar-heading">{% trans 'Pages' %}</h2>
+    {% if pages %}
+        <div class="list-group">
+            {% for item, depth in pages %}
+                <a href="{{ item.get_absolute_url }}" class="list-group-item list-group-item-action{% if depth %} wiki-sidebar-child{% endif %}{% if item.pk == wiki_page.pk %} active{% endif %}"{% if depth %} style="--wiki-depth: {{ depth }}"{% endif %}{% if item.pk == wiki_page.pk %} aria-current="page"{% endif %}>{{ item.title|default:item.slug }}</a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-body-secondary small">{% trans 'Nothing here' %}</p>
+    {% endif %}
+    <a class="d-block small mt-2" href="{% url 'wiki_all_changes' %}">{% trans 'All changes' %}</a>
+    {% if user.is_authenticated %}
+        <a class="btn btn-sm btn-outline-success w-100 mt-3" href="{% url 'wiki_page_create' %}">{% trans 'Create page' %}</a>
+    {% endif %}
+</nav>

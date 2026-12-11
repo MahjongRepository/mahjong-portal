@@ -38,5 +38,9 @@ requests==2.32.5
 pycurl==7.45.1
 UnityPy==1.24.2
 
+# for wiki
+markdown==3.11.4
+nh3==0.3.8
+
 # for monitoring
 sentry-sdk==1.25.1

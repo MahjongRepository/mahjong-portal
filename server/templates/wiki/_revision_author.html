@@ -1,0 +1,1 @@
+{% if revision.author.attached_player and not revision.author.attached_player.is_hide %}<a href="{% url 'player_details' revision.author.attached_player.slug %}">{{ revision.author_display }}</a>{% else %}{{ revision.author_display }}{% endif %}

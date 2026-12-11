@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load i18n static django_bootstrap5 %}
+
+{% block title %}
+    {{ heading }}
+{% endblock %}
+
+{% block additional_js %}
+    <script src="{% static 'js/wiki_editor.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <div class="wiki-form">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
+                {% for ancestor in ancestors %}
+                    <li class="breadcrumb-item"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.title|default:ancestor.slug }}</a></li>
+                {% endfor %}
+                {% if wiki_page and wiki_page.slug != 'home' %}
+                    <li class="breadcrumb-item"><a href="{{ wiki_page.get_absolute_url }}">{{ revision.title }}</a></li>
+                {% endif %}
+                <li class="breadcrumb-item active" aria-current="page">{{ heading }}</li>
+            </ol>
+        </nav>
+
+        <header class="wiki-header">
+            <h1>{{ heading }}</h1>
+        </header>
+
+        {% if conflict %}
+            <div class="alert alert-warning">
+                {% trans 'Someone else saved this page while you were editing it.' %}
+                <a href="{{ wiki_page.get_absolute_url }}">{% trans 'See the current version' %}</a>
+                (<a href="{% url 'wiki_page_diff' wiki_page.slug revision.number %}">{% trans 'what changed' %}</a>).
+                {% trans 'Your draft is kept below. Saving it again will replace the current version.' %}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="form">
+            {% csrf_token %}
+
+            {% bootstrap_form form %}
+
+            <div id="wiki-editor" class="wiki-editor-bar d-none"
+                 data-preview-url="{% url 'wiki_preview' %}"
+                 data-text="{% trans 'text' %}"
+                 data-column="{% trans 'Column' %}"
+                 data-loading="{% trans 'Loading…' %}"
+                 data-empty="{% trans 'Nothing to preview' %}"
+                 data-error="{% trans 'Could not load the preview. Try again.' %}">
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <button type="button" class="nav-link active" data-wiki-tab="write">{% trans 'Write' %}</button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link" data-wiki-tab="preview">{% trans 'Preview' %}</button>
+                    </li>
+                </ul>
+                <div class="wiki-toolbar" role="toolbar" aria-label="{% trans 'Formatting' %}">
+                    <button type="button" class="btn btn-sm" data-md="bold" title="{% trans 'Bold' %} (Ctrl+B)" aria-label="{% trans 'Bold' %}"><b>B</b></button>
+                    <button type="button" class="btn btn-sm" data-md="italic" title="{% trans 'Italic' %} (Ctrl+I)" aria-label="{% trans 'Italic' %}"><i>I</i></button>
+                    <button type="button" class="btn btn-sm" data-md="heading" title="{% trans 'Heading' %}" aria-label="{% trans 'Heading' %}">H</button>
+                    <span class="wiki-toolbar-divider"></span>
+                    <button type="button" class="btn btn-sm" data-md="link" title="{% trans 'Link' %} (Ctrl+K)" aria-label="{% trans 'Link' %}">{% include 'wiki/_icon.html' with name='link' %}</button>
+                    <button type="button" class="btn btn-sm" data-md="quote" title="{% trans 'Quote' %}" aria-label="{% trans 'Quote' %}">{% include 'wiki/_icon.html' with name='quote' %}</button>
+                    <button type="button" class="btn btn-sm" data-md="code" title="{% trans 'Code' %}" aria-label="{% trans 'Code' %}">{% include 'wiki/_icon.html' with name='code' %}</button>
+                    <span class="wiki-toolbar-divider"></span>
+                    <button type="button" class="btn btn-sm" data-md="ul" title="{% trans 'Bulleted list' %}" aria-label="{% trans 'Bulleted list' %}">{% include 'wiki/_icon.html' with name='ul' %}</button>
+                    <button type="button" class="btn btn-sm" data-md="ol" title="{% trans 'Numbered list' %}" aria-label="{% trans 'Numbered list' %}">{% include 'wiki/_icon.html' with name='ol' %}</button>
+                    <button type="button" class="btn btn-sm" data-md="table" title="{% trans 'Table' %}" aria-label="{% trans 'Table' %}">{% include 'wiki/_icon.html' with name='table' %}</button>
+                    <button type="button" class="btn btn-sm" data-md="tiles" title="{% trans 'Tiles' %}" aria-label="{% trans 'Tiles' %}">{% include 'wiki/_icon.html' with name='tiles' %}</button>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" href="{% if wiki_page %}{{ wiki_page.get_absolute_url }}{% else %}{% url 'wiki_home' %}{% endif %}">{% trans 'Cancel' %}</a>
+                <button type="submit" class="btn btn-success">{% trans 'Save' %}</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

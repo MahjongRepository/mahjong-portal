@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'History' %}: {{ current.title }}
+{% endblock %}
+
+{% block content %}
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
+                {% for ancestor in ancestors %}
+                    <li class="breadcrumb-item d-none d-md-block"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.title|default:ancestor.slug }}</a></li>
+                {% endfor %}
+                {% if wiki_page.slug != 'home' %}
+                    <li class="breadcrumb-item d-none d-md-block"><a href="{{ wiki_page.get_absolute_url }}">{{ current.title }}</a></li>
+                {% endif %}
+                <li class="breadcrumb-item active d-none d-md-block" aria-current="page">{% trans 'History' %}</li>
+            </ol>
+        </nav>
+
+        {% for message in messages %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% if error %}
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <header class="wiki-header">
+            <div>
+                <h1>{% trans 'History' %}</h1>
+                <p class="wiki-meta"><a href="{{ wiki_page.get_absolute_url }}">{{ current.title }}</a></p>
+            </div>
+        </header>
+
+        <div class="table-responsive-sm">
+            <table class="table table-hover align-middle wiki-history">
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col" class="d-none d-md-table-cell">{% trans 'Title' %}</th>
+                    <th scope="col">{% trans 'Author' %}</th>
+                    <th scope="col" class="d-none d-md-table-cell">{% trans 'Date' %}</th>
+                    <th scope="col" class="d-none d-md-table-cell">{% trans 'Comment' %}</th>
+                    <th scope="col"></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for revision in revisions %}
+                    <tr>
+                        <th scope="row" class="wiki-revision-number">{{ revision.number }}{% if revision.deleted %} <span class="badge text-bg-danger">{% trans 'Deleted' %}</span>{% endif %}</th>
+                        <td class="d-none d-md-table-cell">{{ revision.title }}</td>
+                        <td>
+                            {% include 'wiki/_revision_author.html' %}
+                            <div class="d-md-none small text-body-secondary">{{ revision.created_on|date:SHORT_DATE_FORMAT }}{% if revision.comment %}: {{ revision.comment }}{% endif %}</div>
+                        </td>
+                        <td class="d-none d-md-table-cell text-nowrap">{{ revision.created_on|date:SHORT_DATE_FORMAT }}</td>
+                        <td class="d-none d-md-table-cell text-body-secondary">{{ revision.comment }}</td>
+                        <td>
+                            <div class="d-flex flex-column flex-md-row align-items-end justify-content-end gap-1">
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'wiki_page_diff' wiki_page.slug revision.number %}">{% trans 'Changes' %}</a>
+                            {% if can_revert and revision.number != current.number %}
+                                <form method="POST" action="{% url 'wiki_page_revert' wiki_page.slug revision.number %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="base_number" value="{{ current.number }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">{% trans 'Revert' %}</button>
+                                </form>
+                            {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
