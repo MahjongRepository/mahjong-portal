@@ -226,6 +226,10 @@ a {
     margin-top: 0;
 }
 
+.wiki-content tr:target > * {
+    background-color: var(--bs-warning-bg-subtle);
+}
+
 .wiki-content img {
     max-width: 100%;
     height: auto;
