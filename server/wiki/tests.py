@@ -90,6 +90,45 @@ class WikiViewsTestCase(TestCase):
         self.assertContains(response, "<code>{{t:1m}}</code>")
         self.assertContains(response, "{{t:1q}}")
 
+    def test_page_detail_with_table_expect_row_ids_from_first_cell(self):
+        content = (
+            "| Термин | Ромадзи | Значение |\n"
+            "|---|---|---|\n"
+            "| Яку | yaku | Условие |\n"
+            "| Дилер (оя) | oya | Игрок на Востоке |\n"
+            "| **Живая** стена | — | Часть стены |\n"
+            "| Яку | yaku | Повтор |\n"
+            "| — | — | Пусто |\n"
+        )
+        self.create_page(language="ru", slug="glossary", content=content)
+
+        response = self.client.get("/ru/wiki/glossary/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<tr id="term-яку">', count=1)
+        self.assertContains(response, '<tr id="term-дилер-оя">', count=1)
+        self.assertContains(response, '<tr id="term-живая-стена">', count=1)
+        self.assertContains(response, "<tr id=", count=3)
+
+    def test_page_detail_with_raw_html_ids_expect_only_generated_row_ids_kept(self):
+        content = (
+            '<table><tbody><tr id="navbar"><td>x</td></tr><tr id="term-яку"><td>other</td></tr></tbody></table>\n\n'
+            '<p id="term-p">text</p>\n\n'
+            "| Term | Meaning |\n|---|---|\n| Яку | Условие |\n| <b>A</b> &amp; B | Entity |\n"
+        )
+        self.create_page(language="en", slug="rules", content=content)
+
+        response = self.client.get("/en/wiki/rules/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<td>x</td>")
+        self.assertContains(response, "<tr><td>other</td></tr>")
+        self.assertContains(response, '<tr id="term-яку">\n<td>Яку</td>')
+        self.assertContains(response, '<tr id="term-a-b">')
+        self.assertContains(response, "<tr id=", count=2)
+        self.assertNotContains(response, 'id="navbar"')
+        self.assertNotContains(response, 'id="term-p"')
+
     def test_page_detail_in_other_language_expect_404(self):
         self.create_page(language="en", slug="rules", content="text")
 
