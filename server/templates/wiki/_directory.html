@@ -1,0 +1,20 @@
+{% load i18n %}
+{% if directory %}
+    <section class="wiki-directory" aria-labelledby="wiki-directory-heading">
+        <h2 id="wiki-directory-heading">{% trans 'Sections' %}</h2>
+        <div class="wiki-directory-grid">
+            {% for section_page, children in directory.sections %}
+                <div class="wiki-directory-item">
+                    <h3><a href="{{ section_page.get_absolute_url }}">{{ section_page.title|default:section_page.slug }}</a></h3>
+                    {% if children %}
+                        <ul>
+                            {% for child in children %}
+                                <li><a href="{{ child.get_absolute_url }}">{{ child.title|default:child.slug }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}

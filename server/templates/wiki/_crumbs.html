@@ -1,0 +1,13 @@
+<nav class="wiki-crumbs" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        {% for crumb in crumbs %}
+            {% if crumb.url %}
+                <li class="breadcrumb-item"><a href="{{ crumb.url }}">{{ crumb.title }}</a></li>
+            {% elif crumb.current %}
+                <li class="breadcrumb-item active" aria-current="page">{{ crumb.title }}</li>
+            {% else %}
+                <li class="breadcrumb-item wiki-crumb-gap"><span aria-hidden="true">{{ crumb.title }}</span></li>
+            {% endif %}
+        {% endfor %}
+    </ol>
+</nav>

@@ -1,0 +1,17 @@
+{% load i18n %}<ol>
+    {% for entry in toc %}
+        <li>
+            <a href="#{{ entry.heading.anchor }}">{{ entry.heading.text }}</a>
+            {% if entry.children %}
+                <ul>
+                    {% for heading in entry.children %}
+                        <li><a href="#{{ heading.anchor }}">{{ heading.text }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </li>
+    {% endfor %}
+    {% if subpages %}
+        <li><a href="#wiki-subpages-heading">{% trans 'Pages in this section' %}</a></li>
+    {% endif %}
+</ol>

@@ -16,9 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
-"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
 #: account/admin.py:18
 msgid "Personal info"
@@ -42,8 +40,8 @@ msgstr "Пароль"
 
 #: account/forms.py:27
 msgid ""
-"Please enter a correct email and password. Note that both fields may be case-"
-"sensitive."
+"Please enter a correct email and password. Note that both fields may be "
+"case-sensitive."
 msgstr ""
 "Неверный пароль или email. Учтите что оба поля могут быть чувствительны к "
 "регистру."
@@ -138,7 +136,8 @@ msgstr "Игр завершено: %(finished)s/%(total)s."
 
 #: online/handler.py:189
 msgid "Several games could not start. The administrator will fix this soon."
-msgstr "Несколько игр не смогли запуститься. Администратор скоро это исправит."
+msgstr ""
+"Несколько игр не смогли запуститься. Администратор скоро это исправит."
 
 #: online/handler.py:254 online/handler.py:261 online/handler.py:305
 #: online/handler.py:763 online/handler.py:792
@@ -164,11 +163,11 @@ msgstr "Игра была добавлена. Спасибо."
 
 #: online/handler.py:334
 msgid ""
-"Fail to add this game. Try again in a moment or you havn't copied the entire "
-"link of the game log."
+"Fail to add this game. Try again in a moment or you havn't copied the entire"
+" link of the game log."
 msgstr ""
-"Не получилось. Возможно тенха не успела сохранить игру или вы скопировали не "
-"весь log id."
+"Не получилось. Возможно тенха не успела сохранить игру или вы скопировали не"
+" весь log id."
 
 #: online/handler.py:340 online/handler.py:520
 #, python-format
@@ -196,11 +195,11 @@ msgstr "Сначала нужно зарегистрироваться на ту
 
 #: online/handler.py:697
 msgid ""
-"Found multiple majsoul accounts for the tournament on mahjong.click. Ask for "
-"administrator."
+"Found multiple majsoul accounts for the tournament on mahjong.click. Ask for"
+" administrator."
 msgstr ""
-"Зарегистрированно несколько таких аккаунтов на турнир на портале mahjong."
-"click. Обратитесь к администратору."
+"Зарегистрированно несколько таких аккаунтов на турнир на портале "
+"mahjong.click. Обратитесь к администратору."
 
 #: online/handler.py:701
 msgid "Majsoul account not validated. Ask for administrator."
@@ -234,17 +233,13 @@ msgstr "Штрафная игра была успешно добавлена."
 #: online/handler.py:1336
 #, python-format
 msgid ""
-"Confirmation stage has begun! To confirm your tournament participation send "
-"command \"/me <your tenhou nickname>\" (registry important!). Confirmation "
-"stage will be ended at %(confirmation_end_time)s (%(timezone)s).\n"
+"Confirmation stage has begun! To confirm your tournament participation send command \"/me <your tenhou nickname>\" (registry important!). Confirmation stage will be ended at %(confirmation_end_time)s (%(timezone)s).\n"
 "\n"
 "Useful links:\n"
 "- tournament lobby: %(lobby_link)s\n"
 "- tournament rating table: %(rating_link)s\n"
 msgstr ""
-"Этап подтверждения начался! Для подтверждения своего участия отправьте "
-"команду \"/me <ваш ник на тенхе>\" (регистр важен!). Этап завершится в "
-"%(confirmation_end_time)s (%(timezone)s).\n"
+"Этап подтверждения начался! Для подтверждения своего участия отправьте команду \"/me <ваш ник на тенхе>\" (регистр важен!). Этап завершится в %(confirmation_end_time)s (%(timezone)s).\n"
 "\n"
 " Полезные ссылки:\n"
 " - турнирное лобби: %(lobby_link)s\n"
@@ -253,18 +248,13 @@ msgstr ""
 #: online/handler.py:1349
 #, python-format
 msgid ""
-"Confirmation stage has begun! To confirm your tournament participation send "
-"command \"/me <your tenhou nickname> <confirm code>\" (registry important!). "
-"Confirmation stage will be ended at %(confirmation_end_time)s "
-"(%(timezone)s).\n"
+"Confirmation stage has begun! To confirm your tournament participation send command \"/me <your tenhou nickname> <confirm code>\" (registry important!). Confirmation stage will be ended at %(confirmation_end_time)s (%(timezone)s).\n"
 "\n"
 "Useful links:\n"
 "- tournament lobby: %(lobby_link)s\n"
 "- tournament rating table: %(rating_link)s\n"
 msgstr ""
-"Этап подтверждения начался! Для подтверждения своего участия отправьте "
-"команду \"/me <ваш ник на тенхе> <код подтверждения>\" (регистр важен!). "
-"Этап завершится в %(confirmation_end_time)s (%(timezone)s).\n"
+"Этап подтверждения начался! Для подтверждения своего участия отправьте команду \"/me <ваш ник на тенхе> <код подтверждения>\" (регистр важен!). Этап завершится в %(confirmation_end_time)s (%(timezone)s).\n"
 "\n"
 " Полезные ссылки:\n"
 " - турнирное лобби: %(lobby_link)s\n"
@@ -273,18 +263,13 @@ msgstr ""
 #: online/handler.py:1363
 #, python-format
 msgid ""
-"Confirmation stage has begun! To confirm your tournament participation send "
-"command \"/me <your mahjongsoul nickname>\" (registry important!). "
-"Confirmation stage will be ended at %(confirmation_end_time)s "
-"(%(timezone)s).\n"
+"Confirmation stage has begun! To confirm your tournament participation send command \"/me <your mahjongsoul nickname>\" (registry important!). Confirmation stage will be ended at %(confirmation_end_time)s (%(timezone)s).\n"
 "\n"
 "Useful links:\n"
 "- tournament lobby: %(lobby_link)s\n"
 "- tournament rating table: %(rating_link)s\n"
 msgstr ""
-"Этап подтверждения начался! Для подтверждения своего участия отправьте "
-"команду \"/me <ваш ник на mahjongsoul>\" (регистр важен!). Этап завершится в "
-"%(confirmation_end_time)s (%(timezone)s).\n"
+"Этап подтверждения начался! Для подтверждения своего участия отправьте команду \"/me <ваш ник на mahjongsoul>\" (регистр важен!). Этап завершится в %(confirmation_end_time)s (%(timezone)s).\n"
 "\n"
 " Полезные ссылки:\n"
 " - турнирное лобби: %(lobby_link)s\n"
@@ -293,18 +278,14 @@ msgstr ""
 #: online/handler.py:1376
 #, python-format
 msgid ""
-"Confirmation stage has begun! To confirm your tournament participation send "
-"command \"/me <your mahjongsoul nickname>\n"
-" <confirm code>\" (registry important!). Confirmation stage will be ended at "
-"%(confirmation_end_time)s (%(timezone)s).\n"
+"Confirmation stage has begun! To confirm your tournament participation send command \"/me <your mahjongsoul nickname>\n"
+" <confirm code>\" (registry important!). Confirmation stage will be ended at %(confirmation_end_time)s (%(timezone)s).\n"
 "\n"
 "Useful links:\n"
 "- tournament lobby: %(lobby_link)s\n"
 "- tournament rating table: %(rating_link)s\n"
 msgstr ""
-"Этап подтверждения начался! Для подтверждения своего участия отправьте "
-"команду \"/me <ваш ник на mahjongsoul> <код подтверждения>\" (регистр "
-"важен!). Этап завершится в %(confirmation_end_time)s (%(timezone)s).\n"
+"Этап подтверждения начался! Для подтверждения своего участия отправьте команду \"/me <ваш ник на mahjongsoul> <код подтверждения>\" (регистр важен!). Этап завершится в %(confirmation_end_time)s (%(timezone)s).\n"
 "\n"
 " Полезные ссылки:\n"
 " - турнирное лобби: %(lobby_link)s\n"
@@ -313,18 +294,14 @@ msgstr ""
 #: online/handler.py:1393
 #, python-format
 msgid ""
-"Confirmation stage has begun! To confirm your tournament participation go to "
-"channel %(confirmation_channel)s and send command \"/me <your tenhou "
-"nickname>\" (registry important!). \n"
-"Confirmation stage will be ended at %(confirmation_end_time)s %(timezone)s "
-"time.\n"
+"Confirmation stage has begun! To confirm your tournament participation go to channel %(confirmation_channel)s and send command \"/me <your tenhou nickname>\" (registry important!). \n"
+"Confirmation stage will be ended at %(confirmation_end_time)s %(timezone)s time.\n"
 "\n"
 "Useful links:\n"
 "- tournament lobby: %(lobby_link)s\n"
 "- tournament rating table: %(rating_link)s"
 msgstr ""
-"Этап подтверждения начался! Для подтверждения участия перейдите в канал "
-"%(confirmation_channel)s и отправьте команду \"/me <ваш ник на тенхе>\". \n"
+"Этап подтверждения начался! Для подтверждения участия перейдите в канал %(confirmation_channel)s и отправьте команду \"/me <ваш ник на тенхе>\". \n"
 "Этап завершится в %(confirmation_end_time)s %(timezone)s.\n"
 "\n"
 " Полезные ссылки:\n"
@@ -334,19 +311,14 @@ msgstr ""
 #: online/handler.py:1406
 #, python-format
 msgid ""
-"Confirmation stage has begun! To confirm your tournament participation go to "
-"channel %(confirmation_channel)s and send command \"/me <your tenhou "
-"nickname> <confirm code>\" (registry important!). \n"
-"Confirmation stage will be ended at %(confirmation_end_time)s %(timezone)s "
-"time.\n"
+"Confirmation stage has begun! To confirm your tournament participation go to channel %(confirmation_channel)s and send command \"/me <your tenhou nickname> <confirm code>\" (registry important!). \n"
+"Confirmation stage will be ended at %(confirmation_end_time)s %(timezone)s time.\n"
 "\n"
 "Useful links:\n"
 "- tournament lobby: %(lobby_link)s\n"
 "- tournament rating table: %(rating_link)s"
 msgstr ""
-"Этап подтверждения начался! Для подтверждения участия перейдите в канал "
-"%(confirmation_channel)s и отправьте команду \"/me <ваш ник на тенхе> <код "
-"подтверждения>\". \n"
+"Этап подтверждения начался! Для подтверждения участия перейдите в канал %(confirmation_channel)s и отправьте команду \"/me <ваш ник на тенхе> <код подтверждения>\". \n"
 "Этап завершится в %(confirmation_end_time)s %(timezone)s.\n"
 "\n"
 " Полезные ссылки:\n"
@@ -356,19 +328,14 @@ msgstr ""
 #: online/handler.py:1420
 #, python-format
 msgid ""
-"Confirmation stage has begun! To confirm your tournament participation go to "
-"channel %(confirmation_channel)s and send command \"/me <your mahjongsoul "
-"nickname>\" (registry important!). \n"
-"Confirmation stage will be ended at %(confirmation_end_time)s %(timezone)s "
-"time.\n"
+"Confirmation stage has begun! To confirm your tournament participation go to channel %(confirmation_channel)s and send command \"/me <your mahjongsoul nickname>\" (registry important!). \n"
+"Confirmation stage will be ended at %(confirmation_end_time)s %(timezone)s time.\n"
 "\n"
 "Useful links:\n"
 "- tournament lobby: %(lobby_link)s\n"
 "- tournament rating table: %(rating_link)s"
 msgstr ""
-"Этап подтверждения начался! Для подтверждения участия перейдите в канал "
-"%(confirmation_channel)s и отправьте команду \"/me <ваш ник на "
-"mahjongsoul>\". \n"
+"Этап подтверждения начался! Для подтверждения участия перейдите в канал %(confirmation_channel)s и отправьте команду \"/me <ваш ник на mahjongsoul>\". \n"
 "Этап завершится в %(confirmation_end_time)s %(timezone)s.\n"
 "\n"
 " Полезные ссылки:\n"
@@ -378,19 +345,14 @@ msgstr ""
 #: online/handler.py:1433
 #, python-format
 msgid ""
-"Confirmation stage has begun! To confirm your tournament participation go to "
-"channel %(confirmation_channel)s and send command \"/me <your mahjongsoul "
-"nickname> <confirm code>\" (registry important!). \n"
-"Confirmation stage will be ended at %(confirmation_end_time)s %(timezone)s "
-"time.\n"
+"Confirmation stage has begun! To confirm your tournament participation go to channel %(confirmation_channel)s and send command \"/me <your mahjongsoul nickname> <confirm code>\" (registry important!). \n"
+"Confirmation stage will be ended at %(confirmation_end_time)s %(timezone)s time.\n"
 "\n"
 "Useful links:\n"
 "- tournament lobby: %(lobby_link)s\n"
 "- tournament rating table: %(rating_link)s"
 msgstr ""
-"Этап подтверждения начался! Для подтверждения участия перейдите в канал "
-"%(confirmation_channel)s и отправьте команду \"/me <ваш ник на mahjongsoul> "
-"<код подтверждения>\". \n"
+"Этап подтверждения начался! Для подтверждения участия перейдите в канал %(confirmation_channel)s и отправьте команду \"/me <ваш ник на mahjongsoul> <код подтверждения>\". \n"
 "Этап завершится в %(confirmation_end_time)s %(timezone)s.\n"
 "\n"
 " Полезные ссылки:\n"
@@ -400,46 +362,35 @@ msgstr ""
 #: online/handler.py:1457
 #, python-format
 msgid ""
-"All games finished. Next round %(current_round)s (of %(total_rounds)s) "
-"starts in %(break_minutes)s minutes at %(break_end)s UTC.\n"
+"All games finished. Next round %(current_round)s (of %(total_rounds)s) starts in %(break_minutes)s minutes at %(break_end)s UTC.\n"
 "\n"
 "Tournament lobby: %(lobby_link)s"
 msgstr ""
-"Все игры успешно завершились. Следующий тур %(current_round)s (из "
-"%(total_rounds)s) начнётся через %(break_minutes)s минут в %(break_end)s "
-"МСК.\n"
+"Все игры успешно завершились. Следующий тур %(current_round)s (из %(total_rounds)s) начнётся через %(break_minutes)s минут в %(break_end)s МСК.\n"
 "\n"
 "Игровое лобби: %(lobby_link)s"
 
 #: online/handler.py:1465
 #, python-format
 msgid ""
-"Round %(current_round)s of %(total_rounds)s starts. Tournament seating is "
-"ready.\n"
+"Round %(current_round)s of %(total_rounds)s starts. Tournament seating is ready.\n"
 "\n"
 "Starting games...\n"
 "\n"
-"After the game please send the game log link to the #game_logs channel. The "
-"game log should be sent before the new round starts. If there is no log when "
-"next round start, all players from this game will get -30000 scores as a "
-"round result (their real scores will not be counted)."
+"After the game please send the game log link to the #game_logs channel. The game log should be sent before the new round starts. If there is no log when next round start, all players from this game will get -30000 scores as a round result (their real scores will not be counted)."
 msgstr ""
 "Тур %(current_round)s из %(total_rounds)s. Игры сформированы.\n"
 "\n"
 "Запускаю игры...\n"
 "\n"
-"После завершения вашей игры отправьте ссылку на лог игры. Одну ссылку можно "
-"отправлять много раз, так что не бойтесь - ничего не сломается.\n"
+"После завершения вашей игры отправьте ссылку на лог игры. Одну ссылку можно отправлять много раз, так что не бойтесь - ничего не сломается.\n"
 "\n"
-"Если к началу следующего тура игроки не отправят ссылку на лог игры, то все "
-"игроки, принимавшие участие в этом ханчане, получат -30000 (набранные очки "
-"считаться не будут)."
+"Если к началу следующего тура игроки не отправят ссылку на лог игры, то все игроки, принимавшие участие в этом ханчане, получат -30000 (набранные очки считаться не будут)."
 
 #: online/handler.py:1475
 #, python-format
 msgid ""
-"Round %(current_round)s of %(total_rounds)s starts. Tournament seating is "
-"ready.\n"
+"Round %(current_round)s of %(total_rounds)s starts. Tournament seating is ready.\n"
 "\n"
 "Starting games...\n"
 "\n"
@@ -449,8 +400,7 @@ msgstr ""
 "Тур %(current_round)s из %(total_rounds)s. Игры сформированы.\n"
 "Запускаю игры...\n"
 "\n"
-"После завершения вашей игры лог игры будет сохранен автоматически. Если "
-"этого не произошло обратитесь к администратору."
+"После завершения вашей игры лог игры будет сохранен автоматически. Если этого не произошло обратитесь к администратору."
 
 #: online/handler.py:1484
 msgid ""
@@ -488,12 +438,13 @@ msgstr ""
 #: online/handler.py:1497
 #, python-format
 msgid ""
-"Confirmation stage has ended, there are %(confirmed_players)s players. Games "
-"starts in 10 minutes at 7-30 AM UTC. Please, follow this link %(lobby_link)s "
-"to enter the tournament lobby. Games will start automatically."
+"Confirmation stage has ended, there are %(confirmed_players)s players. Games"
+" starts in 10 minutes at 7-30 AM UTC. Please, follow this link "
+"%(lobby_link)s to enter the tournament lobby. Games will start "
+"automatically."
 msgstr ""
-"Этап подтверждение закончился! Подтвердили своё участие %(confirmed_players) "
-"игроков. Игры начнутся через 10 минут в 10-30 МСК. Пожалуйста, пройдите в "
+"Этап подтверждение закончился! Подтвердили своё участие %(confirmed_players)"
+" игроков. Игры начнутся через 10 минут в 10-30 МСК. Пожалуйста, пройдите в "
 "лобби %(lobby_link) и ждите начала игр (игры начнутся автоматически)."
 
 #: online/handler.py:1504
@@ -507,19 +458,15 @@ msgstr ""
 
 #: online/handler.py:1507
 msgid ""
-"Game №%(game_index): %(players). Is not started. Missed players "
-"%(missed_players). The table was moved to the end of the queue. \n"
+"Game №%(game_index): %(players). Is not started. Missed players %(missed_players). The table was moved to the end of the queue. \n"
 "\n"
-"%(missed_players_str) Missed players please enter the tournament lobby: "
-"%(lobby_link)."
+"%(missed_players_str) Missed players please enter the tournament lobby: %(lobby_link)."
 msgstr ""
 "Стол №%(game_index): %(players) не запустился.\n"
 "\n"
-"Отсутствующие игроки %(missed_players). Стол был отодвинут в конец "
-"очереди. \n"
+"Отсутствующие игроки %(missed_players). Стол был отодвинут в конец очереди. \n"
 "\n"
-"%(missed_players_str) Отсутствующие игроки зайдите (или перезайдите) в "
-"турнирное лобби: %(lobby_link)."
+"%(missed_players_str) Отсутствующие игроки зайдите (или перезайдите) в турнирное лобби: %(lobby_link)."
 
 #: online/handler.py:1511
 #, python-format
@@ -544,20 +491,17 @@ msgstr ""
 msgid ""
 "Players: %(player_names)s please send link to game log.\n"
 "\n"
-"If there is no log when next round start, all players from this game will "
-"get -30000 scores as a round result (their real scores will not be counted)."
+"If there is no log when next round start, all players from this game will get -30000 scores as a round result (their real scores will not be counted)."
 msgstr ""
 "Игроки: %(player_names)s, пожалуйста, отправьте ссылку на лог игры.\n"
 "\n"
-"Если к началу следующего тура игроки не отправят ссылку на лог игры, то все "
-"игроки, принимавшие участие в этом ханчане, получат -30000 (набранные очки "
-"считаться не будут)."
+"Если к началу следующего тура игроки не отправят ссылку на лог игры, то все игроки, принимавшие участие в этом ханчане, получат -30000 (набранные очки считаться не будут)."
 
 #: online/handler.py:1520
 #, python-format
 msgid ""
-"Players: %(player_names)s you got -30000 penalty because of not sent link to "
-"game log."
+"Players: %(player_names)s you got -30000 penalty because of not sent link to"
+" game log."
 msgstr ""
 "Игроки: %(player_names)s вам назначен штраф -30000 за непредоставление "
 "ссылки на игру."
@@ -680,11 +624,11 @@ msgstr "Войти через Pantheon"
 
 #: templates/account/login.html:8
 msgid ""
-"Please use your login and password from https://rating.riichimahjong.org/ to "
-"login."
+"Please use your login and password from https://rating.riichimahjong.org/ to"
+" login."
 msgstr ""
-"Используйте свой email и пароль от пантеона https://rating.riichimahjong."
-"org/ для входа."
+"Используйте свой email и пароль от пантеона "
+"https://rating.riichimahjong.org/ для входа."
 
 #: templates/account/login.html:9
 msgid ""
@@ -711,8 +655,8 @@ msgstr "больше информации"
 
 #: templates/account/settings.html:12
 msgid ""
-"You can update your tenhou rating manually, pass last replay url in the form "
-"below"
+"You can update your tenhou rating manually, pass last replay url in the form"
+" below"
 msgstr ""
 "Вы можете обновить ваш tenhou рейтинг вручную, передав ссылку на последнюю "
 "игру в форме ниже"
@@ -956,8 +900,8 @@ msgstr "Сортировка:"
 #: templates/tournament_admin/new_tournaments.html:17
 #: templates/tournament_admin/tournament_manage.html:118
 #: templates/website/_qualification_2025_table.html:9
-#: templates/website/_qualification_table.html:9 templates/website/city.html:16
-#: templates/website/city.html:46
+#: templates/website/_qualification_table.html:9
+#: templates/website/city.html:16 templates/website/city.html:46
 msgid "Name"
 msgstr "Имя"
 
@@ -1233,11 +1177,12 @@ msgstr "Аккаунт"
 msgid "Last played date"
 msgstr "Дата последней игры"
 
-#: templates/player/_changes_table.html:7 templates/player/_deltas_table.html:9
-#: templates/player/details.html:83 templates/player/details.html:237
-#: templates/player/tenhou.html:114 templates/player/tenhou.html:214
-#: templates/player/tenhou.html:905 templates/player/tournaments.html:25
-#: templates/rating/dates.html:16 templates/tenhou/latest_yakumans.html:18
+#: templates/player/_changes_table.html:7
+#: templates/player/_deltas_table.html:9 templates/player/details.html:83
+#: templates/player/details.html:237 templates/player/tenhou.html:114
+#: templates/player/tenhou.html:214 templates/player/tenhou.html:905
+#: templates/player/tournaments.html:25 templates/rating/dates.html:16
+#: templates/tenhou/latest_yakumans.html:18
 #: templates/tournament/_tournaments_table.html:12
 #: templates/wiki/page_history.html:46
 msgid "Date"
@@ -1246,8 +1191,8 @@ msgstr "Дата"
 #: templates/player/_changes_table.html:8
 #: templates/player/_deltas_table.html:11 templates/player/details.html:27
 #: templates/player/details.html:82 templates/player/rating_details.html:48
-#: templates/player/rating_details.html:83 templates/player/tournaments.html:24
-#: templates/tenhou/games_history.html:59
+#: templates/player/rating_details.html:83
+#: templates/player/tournaments.html:24 templates/tenhou/games_history.html:59
 msgid "Place"
 msgstr "Место"
 
@@ -1607,7 +1552,8 @@ msgstr "Список турниров"
 msgid "List of tournaments that were included in the rating."
 msgstr "Список турниров влияющих на рейтинг"
 
-#: templates/tenhou/_tenhou_table.html:9 templates/tenhou/_tenhou_table.html:52
+#: templates/tenhou/_tenhou_table.html:9
+#: templates/tenhou/_tenhou_table.html:52
 msgid "Start"
 msgstr "Начало"
 
@@ -1777,7 +1723,8 @@ msgstr "Описание"
 #: templates/tournament/announcement.html:45
 msgid ""
 "Before applying for the tournament, please set tenhou id on Pantheon first"
-msgstr "Перед записью на турнир, пожалуйста, укажите свой tenhou id в Pantheon"
+msgstr ""
+"Перед записью на турнир, пожалуйста, укажите свой tenhou id в Pantheon"
 
 #: templates/tournament/announcement.html:49
 msgid ""
@@ -2107,8 +2054,8 @@ msgstr "Отбор на Чемпионат Европы 2019 года"
 #: templates/website/erc_2019.html:80
 msgid "List of players sorted by RR rating (on 1st January 2019)"
 msgstr ""
-"Рейтинг RR на 1 января 2019 года с учетом устаревания турниров, но без учета "
-"еще не завершившихся турниров 2018 года."
+"Рейтинг RR на 1 января 2019 года с учетом устаревания турниров, но без учета"
+" еще не завершившихся турниров 2018 года."
 
 #: templates/website/home.html:37
 msgid "Events"
@@ -2120,8 +2067,8 @@ msgstr "Лучшие 16 игроков"
 
 #: templates/website/home.html:50 templates/website/home.html:51
 msgid ""
-"Website for russian mahjong community. Upcoming tournaments, players ratings "
-"and etc."
+"Website for russian mahjong community. Upcoming tournaments, players ratings"
+" and etc."
 msgstr ""
 "Портал для российского маджонг сообщества. Предстоящие турниры, рейтинги "
 "игроков и т.п."
@@ -2317,14 +2264,16 @@ msgstr "Mahjong Soul friend id"
 
 #: tournament/forms.py:104
 msgid ""
-"I allow to add my majsoul account at mahjong portal for statistics (optional)"
+"I allow to add my majsoul account at mahjong portal for statistics "
+"(optional)"
 msgstr ""
 "Я разрешаю добавить мой majsoul аккаунт на портал в общую статистику  "
 "(опционально)"
 
 #: tournament/forms.py:121
 msgid ""
-"I am the organiser, I need to grant access to manage the tournament on portal"
+"I am the organiser, I need to grant access to manage the tournament on "
+"portal"
 msgstr ""
 "Я являюсь организатором, нужно выдать доступ на управление турниром на "
 "портале"
@@ -2334,8 +2283,8 @@ msgid ""
 "Ronin tournament should be an online tournament with Pantheon registration "
 "and without Majsoul."
 msgstr ""
-"Турнир Ronin должен быть онлайн-турниром с регистрацией через Pantheon и без "
-"Majsoul."
+"Турнир Ronin должен быть онлайн-турниром с регистрацией через Pantheon и без"
+" Majsoul."
 
 #: tournament/models.py:161
 msgid "Pantheon registration should be enabled for online tournaments only."
@@ -2419,7 +2368,8 @@ msgstr "Адрес"
 #: tournament/models.py:566
 msgid "How to reach your tournament venue"
 msgstr ""
-"Расскажите как добрать до места проведения турнира на общественном транспорте"
+"Расскажите как добрать до места проведения турнира на общественном "
+"транспорте"
 
 #: tournament/models.py:568
 msgid "Link to additional tournament information"
@@ -2666,8 +2616,12 @@ msgid "Delete page"
 msgstr "Удалить страницу"
 
 #: templates/wiki/page_delete.html:29
-msgid "The page will disappear from the wiki. Its history is kept, and editing the page or reverting it to an earlier revision restores it."
-msgstr "Страница исчезнет из вики. История правок сохранится; чтобы восстановить страницу, отредактируйте ее или откатите к прежней версии."
+msgid ""
+"The page will disappear from the wiki. Its history is kept, and editing the "
+"page or reverting it to an earlier revision restores it."
+msgstr ""
+"Страница исчезнет из вики. История правок сохранится; чтобы восстановить "
+"страницу, отредактируйте ее или откатите к прежней версии."
 
 #: templates/wiki/page_delete.html:33
 msgid "Its child pages will move to the top level:"
@@ -2703,6 +2657,10 @@ msgstr "Страница удалена"
 #: templates/wiki/page_diff.html:22
 msgid "The page was deleted in this revision."
 msgstr "В этой версии страница была удалена."
+
+#: templates/wiki/page_diff.html:24
+msgid "The page was restored in this revision."
+msgstr "В этой версии страница была восстановлена."
 
 #: templates/wiki/page_missing.html:23
 msgid "This page was deleted."
@@ -2785,8 +2743,10 @@ msgid "Page address"
 msgstr "Адрес страницы"
 
 #: wiki/forms.py
-msgid "Built from the title, can be changed. Latin letters, digits and hyphens."
-msgstr "Заполняется по заголовку, можно изменить. Латинские буквы, цифры и дефисы."
+msgid ""
+"Built from the title, can be changed. Latin letters, digits and hyphens."
+msgstr ""
+"Заполняется по заголовку, можно изменить. Латинские буквы, цифры и дефисы."
 
 #: wiki/forms.py
 msgid "For example: Scoring"
@@ -2807,3 +2767,207 @@ msgstr "podschet-ochkov"
 #: templates/wiki/page_form.html
 msgid "Tiles"
 msgstr "Тайлы"
+
+#, python-format
+msgid "Subpages of %(title)s"
+msgstr "Подстраницы: %(title)s"
+
+msgid "Search the wiki"
+msgstr "Поиск по вики"
+
+msgid "All pages"
+msgstr "Все страницы"
+
+msgid "Create subpage"
+msgstr "Создать подстраницу"
+
+#, python-format
+msgid "Course, step %(number)s of %(total)s"
+msgstr "Курс, шаг %(number)s из %(total)s"
+
+msgid "Contents"
+msgstr "Содержание"
+
+msgid "Pages in this section"
+msgstr "Страницы раздела"
+
+msgid "Course"
+msgstr "Курс"
+
+msgid "Previous step"
+msgstr "Предыдущий шаг"
+
+msgid "Next step"
+msgstr "Следующий шаг"
+
+msgid "Pages outside the sections"
+msgstr "Страницы вне разделов"
+
+msgid "Their parent page was deleted. Edit them to choose a new parent page."
+msgstr ""
+"Их родительская страница удалена. Откройте страницу на правку и выберите "
+"новую родительскую."
+
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+msgid ""
+"This page has subpages, so it cannot be deleted. Move them under another "
+"page first:"
+msgstr ""
+"У страницы есть подстраницы, поэтому удалить ее нельзя. Сначала перенесите "
+"их под другую страницу:"
+
+msgid "Back to the page"
+msgstr "Вернуться к странице"
+
+msgid "Moved"
+msgstr "Перенос"
+
+msgid "a deleted page"
+msgstr "удаленная страница"
+
+msgid "top level"
+msgstr "верхний уровень"
+
+msgid "Order"
+msgstr "Порядок"
+
+msgid "Position"
+msgstr "Порядок"
+
+msgid ""
+"Pages with a lower number come first among their neighbours; pages without "
+"one go last."
+msgstr ""
+"Среди соседних страниц сначала идут страницы с меньшим номером, страницы без"
+" номера — в конце."
+
+msgid "— top level: a new section —"
+msgstr "— верхний уровень: новый раздел —"
+
+msgid "The home page cannot have a parent page"
+msgstr "У главной страницы не может быть родительской"
+
+msgid "This page cannot be a parent page"
+msgstr "Эта страница не может быть родительской"
+
+msgid "The parent page was deleted; choose another parent page"
+msgstr "Родительская страница удалена; выберите другую"
+
+msgid "A page cannot be placed under itself or its subpages"
+msgstr "Страницу нельзя поместить под нее саму или под ее подстраницы"
+
+#, python-format
+msgid "%(reason)s. Edit the page to choose where it goes."
+msgstr ""
+"%(reason)s. Откройте страницу на правку и выберите, куда ее поместить."
+
+#, python-format
+msgid "%(counter)s page"
+msgid_plural "%(counter)s pages"
+msgstr[0] "%(counter)s страница"
+msgstr[1] "%(counter)s страницы"
+msgstr[2] "%(counter)s страниц"
+msgstr[3] "%(counter)s страниц"
+
+msgid "Search results pages"
+msgstr "Страницы результатов поиска"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Next"
+msgstr "Дальше"
+
+msgid "Current order of the neighbouring pages"
+msgstr "Текущий порядок соседних страниц"
+
+#, python-format
+msgid "%(counter)s page found"
+msgid_plural "%(counter)s pages found"
+msgstr[0] "Найдена %(counter)s страница"
+msgstr[1] "Найдено %(counter)s страницы"
+msgstr[2] "Найдено %(counter)s страниц"
+msgstr[3] "Найдено %(counter)s страниц"
+
+#, python-format
+msgid "The order must be a number from 0 to %(max)s"
+msgstr "Порядок — число от 0 до %(max)s"
+
+#: wiki/forms.py
+msgid "Can stay empty: the page lists its subpages."
+msgstr "Можно оставить пустым: страница покажет список своих подстраниц."
+
+#: templates/wiki/page_detail.html
+#, python-format
+msgid "Pages in this section: %(counter)s ↓"
+msgstr "Страницы раздела: %(counter)s ↓"
+
+#: templates/wiki/_directory.html
+msgid "Sections"
+msgstr "Разделы"
+
+#: templates/wiki/search.html
+msgid "Type a word or phrase into the search box."
+msgstr "Введите слово или фразу в поле поиска."
+
+msgid "This page has no text yet."
+msgstr "На этой странице пока нет текста."
+
+msgid ""
+"This language has no sections yet. An administrator has to create the first "
+"one."
+msgstr ""
+"В этом языке пока нет разделов. Первый раздел должен создать администратор."
+
+msgid "Other sections"
+msgstr "Другие разделы"
+
+#, python-format
+msgid "Course: %(counter)s step"
+msgid_plural "Course: %(counter)s steps"
+msgstr[0] "Курс: %(counter)s шаг"
+msgstr[1] "Курс: %(counter)s шага"
+msgstr[2] "Курс: %(counter)s шагов"
+msgstr[3] "Курс: %(counter)s шага"
+
+#: templates/wiki/page_detail.html
+#, python-format
+msgid "Updated %(date)s"
+msgstr "Обновлено %(date)s"
+
+#: templates/wiki/page_history.html
+msgid "Revision history"
+msgstr "История правок"
+
+#: templates/wiki/page_missing.html
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+#: templates/wiki/page_missing.html
+#, python-format
+msgid "Read it in %(name)s"
+msgstr "Открыть версию: %(name)s"
+
+#: templates/wiki/page_missing.html
+msgid "Translate"
+msgstr "Перевести"
+
+#: templates/wiki/page_missing.html
+#, python-format
+msgid "There is no page at the address “%(slug)s”."
+msgstr "Страницы с адресом «%(slug)s» нет."
+
+#: templates/wiki/page_missing.html
+#, python-format
+msgid "Search the wiki for “%(slug)s”"
+msgstr "Искать «%(slug)s» в вики"
+
+#: templates/wiki/page_missing.html templates/wiki/search.html
+msgid "Browse all pages"
+msgstr "Все страницы вики"
+
+#: templates/wiki/search.html
+msgid "Try a shorter query or a single word."
+msgstr "Попробуйте запрос короче или одно слово."

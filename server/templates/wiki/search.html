@@ -1,0 +1,46 @@
+{% extends 'wiki/_layout.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'Search' %}{% if query %}: {{ query }}{% endif %}
+{% endblock %}
+
+{% block wiki_main %}
+    <header class="wiki-header">
+        <h1>{% trans 'Search' %}</h1>
+    </header>
+
+    {% if not query %}
+        <p class="text-body-secondary">{% trans 'Type a word or phrase into the search box.' %}</p>
+    {% else %}
+        {% if results %}
+            <p class="text-body-secondary small">{% blocktrans count counter=results.paginator.count %}{{ counter }} page found{% plural %}{{ counter }} pages found{% endblocktrans %}</p>
+            <ol class="wiki-search-results" start="{{ results.start_index }}">
+                {% for result in results %}
+                    <li>
+                        <a href="{{ result.page.get_absolute_url }}">{{ result.page.title|default:result.page.slug }}</a>
+                        {% if result.path %}<span class="wiki-search-path">{% for ancestor in result.path %}{{ ancestor.title|default:ancestor.slug }}{% if not forloop.last %} › {% endif %}{% endfor %}</span>{% endif %}
+                        {% if result.snippet %}<p class="wiki-search-snippet">{{ result.snippet.before }}<mark>{{ result.snippet.match }}</mark>{{ result.snippet.after }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+            {% if results.has_other_pages %}
+                <nav class="d-flex justify-content-between" aria-label="{% trans 'Search results pages' %}">
+                    {% if results.has_previous %}
+                        <a class="btn btn-sm btn-outline-secondary" href="?q={{ query|urlencode }}&amp;page={{ results.previous_page_number }}">{% trans 'Previous' %}</a>
+                    {% else %}
+                        <span></span>
+                    {% endif %}
+                    {% if results.has_next %}
+                        <a class="btn btn-sm btn-outline-secondary" href="?q={{ query|urlencode }}&amp;page={{ results.next_page_number }}">{% trans 'Next' %}</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="wiki-empty">
+                <p>{% trans 'Nothing found' %}</p>
+                <p>{% blocktrans %}Try a shorter query or a single word.{% endblocktrans %} <a href="{% url 'wiki_all_pages' %}">{% trans 'Browse all pages' %}</a></p>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

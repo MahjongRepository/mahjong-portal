@@ -1,0 +1,9 @@
+{% load i18n %}<ul class="wiki-tree">
+{% for item in items %}<li>
+    <div class="wiki-tree-row{% if item.current %} current{% endif %}">
+        {% if item.has_children and toggles %}<button type="button" class="wiki-tree-toggle" aria-expanded="{{ item.expanded|yesno:'true,false' }}" aria-controls="{{ prefix }}-{{ item.page.pk }}" aria-label="{% blocktrans with title=item.page.title|default:item.page.slug %}Subpages of {{ title }}{% endblocktrans %}"></button>{% endif %}
+        <a href="{{ item.page.get_absolute_url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.page.title|default:item.page.slug }}</a>
+    </div>
+    {% if item.has_children %}<ul id="{{ prefix }}-{{ item.page.pk }}"{% if not item.expanded %} hidden{% endif %}>{% else %}</li>{% endif %}
+    {% for _ in item.closes %}</ul></li>{% endfor %}
+{% endfor %}</ul>
