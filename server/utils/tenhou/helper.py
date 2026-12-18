@@ -3,7 +3,6 @@ from datetime import datetime
 from io import BytesIO
 from urllib.parse import quote, unquote
 
-import pycurl
 import pytz
 import requests
 import ujson
@@ -198,6 +197,8 @@ def recalculate_tenhou_statistics_for_four_players(tenhou_object, all_games=None
 
 def get_response(url, with_pycurl=False):
     if with_pycurl:
+        import pycurl
+
         headers = [
             "Accept: application/json; charset=UTF-8",
             "Content-Type: application/json; charset=UTF-8",
