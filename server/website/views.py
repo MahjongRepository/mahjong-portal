@@ -15,7 +15,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import connection, transaction
 from django.db.models import Prefetch, Q
 from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import translation
 from django.utils.text import slugify
 from django.utils.translation import get_language
@@ -411,11 +411,7 @@ def update_info_from_pantheon_api(request):
 
 
 def online_tournament_rules(request):
-    template = "rules_en.html"
-    if get_language() == "ru":
-        template = "rules_ru.html"
-
-    return render(request, "website/{}".format(template))
+    return redirect("wiki_page", slug="online-tournament-rules", permanent=True)
 
 
 def rating_faq(request):
