@@ -1,30 +1,18 @@
-{% extends 'base.html' %}
+{% extends 'wiki/_layout.html' %}
 {% load i18n %}
 
 {% block title %}
     {% trans 'History' %}: {{ current.title }}
 {% endblock %}
 
-{% block content %}
+{% block wiki_main %}
     <div>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb small">
-                <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
-                {% for ancestor in ancestors %}
-                    <li class="breadcrumb-item d-none d-md-block"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.title|default:ancestor.slug }}</a></li>
-                {% endfor %}
-                {% if wiki_page.slug != 'home' %}
-                    <li class="breadcrumb-item d-none d-md-block"><a href="{{ wiki_page.get_absolute_url }}">{{ current.title }}</a></li>
-                {% endif %}
-                <li class="breadcrumb-item active d-none d-md-block" aria-current="page">{% trans 'History' %}</li>
-            </ol>
-        </nav>
-
-        {% for message in messages %}
-            <div class="alert alert-success">
-                {{ message }}
+        <header class="wiki-header">
+            <div>
+                <h1>{% trans 'Revision history' %}</h1>
+                <p class="wiki-meta"><a href="{{ wiki_page.get_absolute_url }}">{{ current.title }}</a></p>
             </div>
-        {% endfor %}
+        </header>
 
         {% if error %}
             <div class="alert alert-danger">
@@ -32,46 +20,47 @@
             </div>
         {% endif %}
 
-        <header class="wiki-header">
-            <div>
-                <h1>{% trans 'History' %}</h1>
-                <p class="wiki-meta"><a href="{{ wiki_page.get_absolute_url }}">{{ current.title }}</a></p>
+        {% for message in messages %}
+            <div class="alert alert-success">
+                {{ message }}
             </div>
-        </header>
+        {% endfor %}
 
-        <div class="table-responsive-sm">
-            <table class="table table-hover align-middle wiki-history">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle wiki-history wiki-revisions">
                 <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col" class="d-none d-md-table-cell">{% trans 'Title' %}</th>
-                    <th scope="col">{% trans 'Author' %}</th>
+                    {% if show_titles %}<th scope="col" class="d-none d-md-table-cell">{% trans 'Title' %}</th>{% endif %}
+                    <th scope="col" class="d-none d-md-table-cell">{% trans 'Author' %}</th>
                     <th scope="col" class="d-none d-md-table-cell">{% trans 'Date' %}</th>
                     <th scope="col" class="d-none d-md-table-cell">{% trans 'Comment' %}</th>
-                    <th scope="col"></th>
+                    <th scope="col" class="d-none d-md-table-cell"></th>
                 </tr>
                 </thead>
                 <tbody>
                 {% for revision in revisions %}
                     <tr>
-                        <th scope="row" class="wiki-revision-number">{{ revision.number }}{% if revision.deleted %} <span class="badge text-bg-danger">{% trans 'Deleted' %}</span>{% endif %}</th>
-                        <td class="d-none d-md-table-cell">{{ revision.title }}</td>
-                        <td>
-                            {% include 'wiki/_revision_author.html' %}
-                            <div class="d-md-none small text-body-secondary">{{ revision.created_on|date:SHORT_DATE_FORMAT }}{% if revision.comment %}: {{ revision.comment }}{% endif %}</div>
-                        </td>
+                        <th scope="row" class="wiki-revision-number">
+                            <span class="d-md-none">#</span>{{ revision.number }}{% if revision.deleted %} <span class="badge text-bg-danger">{% trans 'Deleted' %}</span>{% endif %}{% if revision.number in moved_numbers %} <span class="badge text-bg-secondary">{% trans 'Moved' %}</span>{% endif %}
+                            <div class="d-md-none small text-body-secondary fw-normal wiki-change-meta">
+                                {% if show_titles %}<div>{{ revision.title }}</div>{% endif %}
+                                <div>{% include 'wiki/_revision_author.html' %} · <span class="text-nowrap">{{ revision.created_on|date:SHORT_DATE_FORMAT }}</span></div>
+                                {% if revision.comment %}<div>{{ revision.comment }}</div>{% endif %}
+                                <div class="d-flex align-items-center gap-3">
+                                    <a href="{% url 'wiki_page_diff' wiki_page.slug revision.number %}">{% trans 'Changes' %}</a>
+                                    {% if can_revert and wiki_editing_enabled and revision.number != current.number %}{% include 'wiki/_revert_form.html' %}{% endif %}
+                                </div>
+                            </div>
+                        </th>
+                        {% if show_titles %}<td class="d-none d-md-table-cell">{{ revision.title }}</td>{% endif %}
+                        <td class="d-none d-md-table-cell">{% include 'wiki/_revision_author.html' %}</td>
                         <td class="d-none d-md-table-cell text-nowrap">{{ revision.created_on|date:SHORT_DATE_FORMAT }}</td>
                         <td class="d-none d-md-table-cell text-body-secondary">{{ revision.comment }}</td>
-                        <td>
-                            <div class="d-flex flex-column flex-md-row align-items-end justify-content-end gap-1">
-                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'wiki_page_diff' wiki_page.slug revision.number %}">{% trans 'Changes' %}</a>
-                            {% if can_revert and revision.number != current.number %}
-                                <form method="POST" action="{% url 'wiki_page_revert' wiki_page.slug revision.number %}">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="base_number" value="{{ current.number }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary">{% trans 'Revert' %}</button>
-                                </form>
-                            {% endif %}
+                        <td class="d-none d-md-table-cell">
+                            <div class="d-flex align-items-center justify-content-end gap-1">
+                                <a class="btn btn-sm btn-outline-secondary" href="{% url 'wiki_page_diff' wiki_page.slug revision.number %}">{% trans 'Changes' %}</a>
+                                {% if can_revert and wiki_editing_enabled and revision.number != current.number %}{% include 'wiki/_revert_form.html' %}{% endif %}
                             </div>
                         </td>
                     </tr>

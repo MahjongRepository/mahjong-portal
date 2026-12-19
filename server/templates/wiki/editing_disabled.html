@@ -1,0 +1,18 @@
+{% extends 'wiki/_layout.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'Wiki editing is temporarily disabled' %}
+{% endblock %}
+
+{% block wiki_notice %}
+{% endblock %}
+
+{% block wiki_main %}
+    <header class="wiki-header">
+        <h1>{% trans 'Wiki editing is temporarily disabled' %}</h1>
+    </header>
+    <div class="wiki-empty">
+        <p>{% trans 'Pages can be read, but they cannot be created or changed right now. Try again later.' %}</p>
+    </div>
+{% endblock %}

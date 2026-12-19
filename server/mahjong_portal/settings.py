@@ -107,6 +107,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.i18n",
                 "website.context.context",
+                "wiki.context.wiki_context",
             ]
         },
     }

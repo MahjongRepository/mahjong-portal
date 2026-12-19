@@ -1,37 +1,26 @@
-{% extends 'base.html' %}
+{% extends 'wiki/_layout.html' %}
 {% load i18n %}
 
 {% block title %}
     {% trans 'Wiki' %}
 {% endblock %}
 
-{% block content %}
-    <div class="row g-4 g-lg-5">
-        <div class="col-md-8 col-lg-9">
-            <nav class="invisible" aria-hidden="true">
-                <ol class="breadcrumb small">
-                    <li class="breadcrumb-item">{% trans 'Wiki' %}</li>
-                </ol>
-            </nav>
+{% block wiki_main %}
+    <header class="wiki-header">
+        <h1>{% trans 'Wiki' %}</h1>
+    </header>
 
-            {% for message in messages %}
-                <div class="alert alert-success">
-                    {{ message }}
-                </div>
-            {% endfor %}
-
-            <header class="wiki-header">
-                <h1>{% trans 'Wiki' %}</h1>
-            </header>
-            <div class="wiki-empty">
-                <p>{% trans 'This page has no version in this language yet.' %}</p>
-                {% if user.is_authenticated %}
-                    <a class="btn btn-success" href="{% url 'wiki_page_translate' 'home' %}">{% trans 'Create' %}</a>
-                {% endif %}
-            </div>
+    {% for message in messages %}
+        <div class="alert alert-success">
+            {{ message }}
         </div>
-        <aside class="col-md-4 col-lg-3">
-            {% include 'wiki/_sidebar.html' %}
-        </aside>
+    {% endfor %}
+    <div class="wiki-empty">
+        <p>{% trans 'This page has no version in this language yet.' %}</p>
+        {% if user.is_authenticated and wiki_editing_enabled %}
+            <a class="btn btn-success" href="{% url 'wiki_page_translate' 'home' %}">{% trans 'Create' %}</a>
+        {% endif %}
     </div>
+
+    {% include 'wiki/_directory.html' %}
 {% endblock %}
