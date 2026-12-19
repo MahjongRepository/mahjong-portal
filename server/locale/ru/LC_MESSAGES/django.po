@@ -2971,3 +2971,23 @@ msgstr "Все страницы вики"
 #: templates/wiki/search.html
 msgid "Try a shorter query or a single word."
 msgstr "Попробуйте запрос короче или одно слово."
+
+#: wiki/models.py
+msgid "Editing enabled"
+msgstr "Редактирование включено"
+
+#: wiki/models.py
+msgid "When off, nobody can create, edit, revert or delete wiki pages, superusers included"
+msgstr "Если выключено, никто не может создавать, редактировать, откатывать и удалять страницы вики, включая суперпользователей"
+
+#: wiki/models.py
+msgid "Wiki settings"
+msgstr "Настройки вики"
+
+#: templates/wiki/_layout.html templates/wiki/editing_disabled.html
+msgid "Wiki editing is temporarily disabled"
+msgstr "Редактирование вики временно отключено"
+
+#: templates/wiki/editing_disabled.html
+msgid "Pages can be read, but they cannot be created or changed right now. Try again later."
+msgstr "Страницы можно читать, но создавать и изменять их сейчас нельзя. Попробуйте позже."

@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.db.models import QuerySet
 from django.http import HttpRequest
 
-from wiki.models import Page, PageRevision
+from wiki.models import Page, PageRevision, WikiSettings
 
 
 class PageRevisionInline(admin.TabularInline):
@@ -50,4 +50,15 @@ class PageAdmin(admin.ModelAdmin):
         return False
 
 
+class WikiSettingsAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "editing_enabled", "updated_on")
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return super().has_add_permission(request) and not WikiSettings.objects.exists()
+
+    def has_delete_permission(self, request: HttpRequest, obj: WikiSettings | None = None) -> bool:
+        return False
+
+
 admin.site.register(Page, PageAdmin)
+admin.site.register(WikiSettings, WikiSettingsAdmin)

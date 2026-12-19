@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 
+from collections.abc import Callable
+from functools import wraps
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -16,7 +19,7 @@ from django.views.decorators.http import require_POST
 
 from wiki.diff import build_diff
 from wiki.forms import PageCreateForm, PageEditForm
-from wiki.models import HOME_SLUG, RESERVED_SLUGS, SLUG_MAX_LENGTH, Page, PageRevision
+from wiki.models import HOME_SLUG, RESERVED_SLUGS, SLUG_MAX_LENGTH, Page, PageRevision, WikiSettings
 from wiki.navigation import Crumb, PageTree, TreeItem
 from wiki.rendering import build_toc, render_markdown, render_page
 from wiki.search import search_pages
@@ -41,6 +44,18 @@ def latest_revisions(language: str, slug: str) -> QuerySet[PageRevision]:
 def require_restore_permission(request: HttpRequest, latest: PageRevision) -> None:
     if latest.deleted and not request.user.is_superuser:
         raise PermissionDenied
+
+
+def require_editing_enabled(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
+    @wraps(view)
+    def wrapper(request: HttpRequest, *args: object, **kwargs: object) -> HttpResponse:
+        if not WikiSettings.is_editing_enabled():
+            context = {"page": "wiki", "crumbs": root_crumbs()}
+            return render(request, "wiki/editing_disabled.html", context, status=403)
+
+        return view(request, *args, **kwargs)
+
+    return wrapper
 
 
 def build_tree_items(tree: PageTree, section: Page, current: Page, listed: frozenset[int]) -> list[TreeItem]:
@@ -166,6 +181,7 @@ def page_detail(request: HttpRequest, slug: str) -> HttpResponse:
 
 
 @login_required
+@require_editing_enabled
 def page_create(request: HttpRequest, slug: str | None = None) -> HttpResponse:
     language = get_language()
     if slug is not None and (slug in RESERVED_SLUGS or len(slug) > SLUG_MAX_LENGTH):
@@ -212,6 +228,7 @@ def page_create(request: HttpRequest, slug: str | None = None) -> HttpResponse:
 
 
 @login_required
+@require_editing_enabled
 def page_edit(request: HttpRequest, slug: str) -> HttpResponse:
     latest = (
         latest_revisions(language=get_language(), slug=slug)
@@ -380,6 +397,7 @@ def page_diff(request: HttpRequest, slug: str, number: int) -> HttpResponse:
 
 @login_required
 @require_POST
+@require_editing_enabled
 def page_revert(request: HttpRequest, slug: str, number: int) -> HttpResponse:
     try:
         base_number = int(request.POST["base_number"])
@@ -415,6 +433,7 @@ def page_revert(request: HttpRequest, slug: str, number: int) -> HttpResponse:
 
 @user_passes_test(lambda u: u.is_superuser)
 @login_required
+@require_editing_enabled
 def page_delete(request: HttpRequest, slug: str) -> HttpResponse:
     if slug == HOME_SLUG:
         raise Http404

@@ -49,7 +49,7 @@
                                 {% if revision.comment %}<div>{{ revision.comment }}</div>{% endif %}
                                 <div class="d-flex align-items-center gap-3">
                                     <a href="{% url 'wiki_page_diff' wiki_page.slug revision.number %}">{% trans 'Changes' %}</a>
-                                    {% if can_revert and revision.number != current.number %}{% include 'wiki/_revert_form.html' %}{% endif %}
+                                    {% if can_revert and wiki_editing_enabled and revision.number != current.number %}{% include 'wiki/_revert_form.html' %}{% endif %}
                                 </div>
                             </div>
                         </th>
@@ -60,7 +60,7 @@
                         <td class="d-none d-md-table-cell">
                             <div class="d-flex align-items-center justify-content-end gap-1">
                                 <a class="btn btn-sm btn-outline-secondary" href="{% url 'wiki_page_diff' wiki_page.slug revision.number %}">{% trans 'Changes' %}</a>
-                                {% if can_revert and revision.number != current.number %}{% include 'wiki/_revert_form.html' %}{% endif %}
+                                {% if can_revert and wiki_editing_enabled and revision.number != current.number %}{% include 'wiki/_revert_form.html' %}{% endif %}
                             </div>
                         </td>
                     </tr>

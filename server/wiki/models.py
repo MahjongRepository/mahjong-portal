@@ -89,3 +89,23 @@ class PageRevision(BaseModel):
         if self.author.attached_player:
             return self.author.attached_player.full_name
         return gettext("User #%(id)s") % {"id": self.author_id}
+
+
+class WikiSettings(BaseModel):
+    editing_enabled = models.BooleanField(
+        _("Editing enabled"),
+        default=True,
+        help_text=_("When off, nobody can create, edit, revert or delete wiki pages, superusers included"),
+    )
+
+    class Meta:
+        verbose_name = _("Wiki settings")
+        verbose_name_plural = _("Wiki settings")
+
+    def __unicode__(self) -> str:
+        return gettext("Wiki settings")
+
+    @classmethod
+    def is_editing_enabled(cls) -> bool:
+        enabled = cls.objects.order_by("pk").values_list("editing_enabled", flat=True).first()
+        return True if enabled is None else enabled

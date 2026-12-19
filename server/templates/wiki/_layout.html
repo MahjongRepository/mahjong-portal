@@ -35,6 +35,11 @@
             </aside>
         {% endif %}
         <div class="{% if tree_items %}col-md-8 col-lg-9{% else %}col-12{% endif %} wiki-main">
+            {% block wiki_notice %}
+                {% if user.is_authenticated and not wiki_editing_enabled %}
+                    <div class="alert alert-warning">{% trans 'Wiki editing is temporarily disabled' %}</div>
+                {% endif %}
+            {% endblock %}
             <div class="wiki-body">
                 {% block wiki_main %}
                 {% endblock %}

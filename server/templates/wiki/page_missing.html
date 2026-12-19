@@ -13,7 +13,7 @@
         {% if wiki_page %}
             <p>{% trans 'This page was deleted.' %}</p>
             <div class="d-flex gap-2">
-                {% if user.is_superuser %}
+                {% if user.is_superuser and wiki_editing_enabled %}
                     <a class="btn btn-success" href="{% url 'wiki_page_edit' slug %}">{% trans 'Restore' %}</a>
                 {% endif %}
                 <a class="btn btn-outline-secondary" href="{% url 'wiki_page_history' slug %}">{% trans 'History' %}</a>
@@ -25,7 +25,7 @@
                     <li><a href="{{ url }}">{% blocktrans %}Read it in {{ name }}{% endblocktrans %}</a></li>
                 {% endfor %}
             </ul>
-            {% if user.is_authenticated %}
+            {% if user.is_authenticated and wiki_editing_enabled %}
                 <a class="btn btn-success" href="{% url 'wiki_page_translate' slug %}">{% trans 'Translate' %}</a>
             {% endif %}
         {% else %}
@@ -34,7 +34,7 @@
                 <li><a href="{% url 'wiki_search' %}?q={{ slug|urlencode }}">{% blocktrans %}Search the wiki for “{{ slug }}”{% endblocktrans %}</a></li>
                 <li><a href="{% url 'wiki_all_pages' %}">{% trans 'Browse all pages' %}</a></li>
             </ul>
-            {% if user.is_authenticated and can_create %}
+            {% if user.is_authenticated and can_create and wiki_editing_enabled %}
                 <a class="btn btn-success" href="{% url 'wiki_page_translate' slug %}">{% trans 'Create' %}</a>
             {% endif %}
         {% endif %}

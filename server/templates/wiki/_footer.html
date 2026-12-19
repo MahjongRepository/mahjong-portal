@@ -1,7 +1,7 @@
 {% load i18n %}
 <footer class="wiki-footer">
     {% if request.resolver_match.url_name != 'wiki_all_changes' %}<a href="{% url 'wiki_all_changes' %}">{% trans 'All changes' %}</a>{% endif %}
-    {% if user.is_authenticated %}
+    {% if user.is_authenticated and wiki_editing_enabled %}
         {% if create_parent %}
             <a href="{% url 'wiki_page_create' %}?parent={{ create_parent|urlencode }}">{% trans 'Create subpage' %}</a>
         {% else %}

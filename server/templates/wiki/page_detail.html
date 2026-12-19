@@ -14,7 +14,7 @@
                 · <a href="{% url 'wiki_page_history' wiki_page.slug %}">{% trans 'History' %}</a>
             </p>
         </div>
-        {% if user.is_authenticated %}
+        {% if user.is_authenticated and wiki_editing_enabled %}
             <div class="wiki-actions">
                 <a class="btn btn-sm btn-outline-primary" href="{% url 'wiki_page_edit' wiki_page.slug %}">{% trans 'Edit' %}</a>
                 {% if user.is_superuser and wiki_page.slug != 'home' %}

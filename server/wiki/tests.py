@@ -11,7 +11,7 @@ from django.test.utils import CaptureQueriesContext
 from account.models import User
 from player.models import Player
 from wiki.diff import build_diff
-from wiki.models import Page, PageRevision
+from wiki.models import Page, PageRevision, WikiSettings
 from wiki.search import Snippet
 
 
@@ -285,6 +285,91 @@ class WikiViewsTestCase(TestCase):
                 ("context", " more"),
             ],
         )
+
+
+@override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
+class WikiEditingDisabledTestCase(TestCase):
+    def setUp(self) -> None:
+        self.admin = User.objects.create_user(username="admin@example.com", email="admin@example.com", password=None)
+        self.admin.is_superuser = True
+        self.admin.is_staff = True
+        self.admin.save()
+        self.page = Page.objects.create(language="en", slug="rules")
+        PageRevision.objects.create(page=self.page, number=1, title="Rules", content="first", author=self.admin)
+        PageRevision.objects.create(page=self.page, number=2, title="Rules", content="second", author=self.admin)
+        self.client.force_login(self.admin)
+
+    def disable_editing(self) -> None:
+        WikiSettings.objects.update(editing_enabled=False)
+
+    def test_default_settings_expect_editing_enabled_and_edit_link_shown(self):
+        response = self.client.get("/en/wiki/rules/")
+
+        self.assertEqual(list(WikiSettings.objects.values_list("editing_enabled", flat=True)), [True])
+        self.assertContains(response, 'href="/en/wiki/rules/edit/"', count=1)
+        self.assertNotContains(response, "Wiki editing is temporarily disabled")
+
+    def test_no_settings_row_expect_editing_enabled(self):
+        WikiSettings.objects.all().delete()
+
+        self.assertTrue(WikiSettings.is_editing_enabled())
+
+    def test_disabled_expect_superuser_writes_refused_and_nothing_saved(self):
+        self.disable_editing()
+
+        responses = [
+            self.client.get("/en/wiki/rules/edit/"),
+            self.client.post("/en/wiki/rules/edit/", {"title": "Rules", "content": "changed", "base_number": 2}),
+            self.client.get("/en/wiki/new/"),
+            self.client.post("/en/wiki/new/", {"slug": "other", "title": "Other", "content": "text"}),
+            self.client.post("/en/wiki/other/create/", {"title": "Other", "content": "text"}),
+            self.client.post("/en/wiki/rules/revert/1/", {"base_number": 2}),
+            self.client.post("/en/wiki/rules/delete/", {"base_number": 2}),
+        ]
+
+        self.assertEqual([response.status_code for response in responses], [403] * 7)
+        self.assertTemplateUsed(responses[0], "wiki/editing_disabled.html")
+        self.assertContains(responses[0], "Wiki editing is temporarily disabled", count=2, status_code=403)
+        self.assertEqual(list(self.page.revisions.values_list("number", "content")), [(2, "second"), (1, "first")])
+        self.assertEqual(list(Page.objects.filter(language="en").values_list("slug", flat=True)), ["home", "rules"])
+
+    def test_disabled_expect_edit_controls_hidden_and_notice_shown(self):
+        self.disable_editing()
+
+        detail = self.client.get("/en/wiki/rules/")
+        history = self.client.get("/en/wiki/rules/history/")
+        missing = self.client.get("/en/wiki/other/")
+
+        self.assertContains(detail, "Wiki editing is temporarily disabled", count=1)
+        self.assertNotContains(detail, "/en/wiki/rules/edit/")
+        self.assertNotContains(detail, "/en/wiki/rules/delete/")
+        self.assertNotContains(detail, "/en/wiki/new/")
+        self.assertNotContains(history, "/en/wiki/rules/revert/")
+        self.assertNotContains(missing, "/en/wiki/other/create/", status_code=404)
+
+    def test_disabled_anonymous_reader_expect_page_without_notice(self):
+        self.disable_editing()
+        self.client.logout()
+
+        response = self.client.get("/en/wiki/rules/")
+
+        self.assertContains(response, "second")
+        self.assertNotContains(response, "Wiki editing is temporarily disabled")
+
+    def test_admin_expect_toggle_saved_and_no_add_or_delete(self):
+        settings_row = WikiSettings.objects.get()
+
+        changelist = self.client.get("/admin/wiki/wikisettings/")
+        response = self.client.post(f"/admin/wiki/wikisettings/{settings_row.pk}/change/", {})
+        add = self.client.get("/admin/wiki/wikisettings/add/")
+        delete = self.client.get(f"/admin/wiki/wikisettings/{settings_row.pk}/delete/")
+
+        self.assertEqual(changelist.status_code, 200)
+        self.assertNotContains(changelist, "/admin/wiki/wikisettings/add/")
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(WikiSettings.is_editing_enabled())
+        self.assertEqual(add.status_code, 403)
+        self.assertEqual(delete.status_code, 403)
 
 
 @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})

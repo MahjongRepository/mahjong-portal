@@ -17,7 +17,7 @@
     {% endfor %}
     <div class="wiki-empty">
         <p>{% trans 'This page has no version in this language yet.' %}</p>
-        {% if user.is_authenticated %}
+        {% if user.is_authenticated and wiki_editing_enabled %}
             <a class="btn btn-success" href="{% url 'wiki_page_translate' 'home' %}">{% trans 'Create' %}</a>
         {% endif %}
     </div>
