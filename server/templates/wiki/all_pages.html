@@ -1,0 +1,36 @@
+{% extends 'wiki/_layout.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'All pages' %}
+{% endblock %}
+
+{% block wiki_main %}
+    <header class="wiki-header">
+        <div>
+            <h1>{% trans 'All pages' %}</h1>
+            <p class="wiki-meta">{% blocktrans count counter=page_count %}{{ counter }} page{% plural %}{{ counter }} pages{% endblocktrans %}</p>
+        </div>
+    </header>
+
+    {% for section_page, items in all_sections %}
+        <section class="wiki-index">
+            <h2><a href="{{ section_page.get_absolute_url }}">{{ section_page.title|default:section_page.slug }}</a></h2>
+            {% if items %}
+                {% include 'wiki/_tree.html' with items=items prefix='wiki-all' toggles=False %}
+            {% endif %}
+        </section>
+    {% endfor %}
+
+    {% if not page_count %}
+        <p class="text-body-secondary">{% trans 'Nothing here' %}</p>
+    {% endif %}
+
+    {% if orphans %}
+        <section class="wiki-index">
+            <h2>{% trans 'Pages outside the sections' %}</h2>
+            <p class="text-body-secondary small">{% trans 'Their parent page was deleted. Edit them to choose a new parent page.' %}</p>
+            {% include 'wiki/_tree.html' with items=orphans prefix='wiki-orphan' toggles=False %}
+        </section>
+    {% endif %}
+{% endblock %}

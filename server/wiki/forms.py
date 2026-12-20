@@ -7,20 +7,34 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from utils.general import transliteration_table
-from wiki.models import Page
-
-RESERVED_SLUGS = {"new", "changes", "preview"}
+from wiki.models import MAX_POSITION, RESERVED_SLUGS, SLUG_MAX_LENGTH, Page
 
 
 def slug_from_title(title: str) -> str:
     transliterated = "".join(transliteration_table.get(letter, letter) for letter in title.lower())
     decomposed = unicodedata.normalize("NFKD", transliterated)
     unaccented = "".join(char for char in decomposed if not unicodedata.category(char).startswith("M"))
-    return re.sub(r"[^a-z0-9]+", "-", unaccented).strip("-")[:100].rstrip("-")
+    return re.sub(r"[^a-z0-9]+", "-", unaccented).strip("-")[:SLUG_MAX_LENGTH].rstrip("-")
+
+
+def build_path_choices(parent_choices: list[tuple[Page, int]]) -> list[tuple[str, str]]:
+    path: list[str] = []
+    choices = []
+    for page, depth in parent_choices:
+        path = path[:depth] + [page.title or page.slug]
+        choices.append((page.slug, " › ".join(path)))
+    return choices
 
 
 class PageContentForm(forms.Form):
-    parent = forms.ChoiceField(label=_("Parent page"), required=False)
+    parent = forms.ChoiceField(label=_("Parent page"))
+    position = forms.IntegerField(
+        label=_("Order"),
+        min_value=0,
+        max_value=MAX_POSITION,
+        required=False,
+        help_text=_("Pages with a lower number come first among their neighbours; pages without one go last."),
+    )
     title = forms.CharField(
         label=_("Title"),
         max_length=255,
@@ -40,15 +54,34 @@ class PageContentForm(forms.Form):
         widget=forms.TextInput(attrs={"placeholder": _("Briefly describe what you changed")}),
     )
 
-    def __init__(self, *args: object, parent_choices: list[tuple[Page, int]] | None, **kwargs: object) -> None:
+    def __init__(
+        self,
+        *args: object,
+        parent_choices: list[tuple[Page, int]] | None,
+        allow_root: bool,
+        content_required: bool = True,
+        **kwargs: object,
+    ) -> None:
         super().__init__(*args, **kwargs)
+        self.has_no_place = False
+        self.fields["content"].required = content_required
+        if not content_required:
+            self.fields["content"].help_text = _("Can stay empty: the page lists its subpages.")
+
         if parent_choices is None:
             del self.fields["parent"]
+            del self.fields["position"]
             return
-        self.parent_pages = {str(page.pk): page for page, _depth in parent_choices}
-        self.fields["parent"].choices = [("", "—")] + [
-            (str(page.pk), "\u00a0\u00a0" * depth + (page.title or page.slug)) for page, depth in parent_choices
-        ]
+
+        self.parent_pages = {page.slug: page for page, _depth in parent_choices}
+        root_choice = [("", _("— top level: a new section —"))] if allow_root else [("", "—")]
+        self.fields["parent"].choices = root_choice + build_path_choices(parent_choices)
+        self.fields["parent"].required = not allow_root
+        self.has_no_place = not allow_root and not parent_choices
+        if self.has_no_place:
+            self.fields["parent"].help_text = _(
+                "This language has no sections yet. An administrator has to create the first one."
+            )
 
     def clean_parent(self) -> Page | None:
         return self.parent_pages.get(self.cleaned_data["parent"])
@@ -57,13 +90,13 @@ class PageContentForm(forms.Form):
 class PageCreateForm(PageContentForm):
     slug = forms.SlugField(
         label=_("Page address"),
-        max_length=100,
+        max_length=SLUG_MAX_LENGTH,
         required=False,
         widget=forms.TextInput(attrs={"placeholder": _("for-example-scoring")}),
         help_text=_("Built from the title, can be changed. Latin letters, digits and hyphens."),
     )
 
-    field_order = ["title", "slug", "parent", "content", "comment"]
+    field_order = ["title", "slug", "parent", "position", "content", "comment"]
 
     def clean_slug(self) -> str:
         slug = self.cleaned_data["slug"]
@@ -77,6 +110,6 @@ class PageCreateForm(PageContentForm):
 
 
 class PageEditForm(PageContentForm):
-    field_order = ["title", "parent", "content", "comment"]
+    field_order = ["title", "parent", "position", "content", "comment"]
 
     base_number = forms.IntegerField(widget=forms.HiddenInput)

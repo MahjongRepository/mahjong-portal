@@ -1,0 +1,5 @@
+{% load i18n %}<form method="POST" action="{% url 'wiki_page_revert' wiki_page.slug revision.number %}">
+    {% csrf_token %}
+    <input type="hidden" name="base_number" value="{{ current.number }}">
+    <button type="submit" class="btn btn-sm btn-outline-secondary">{% trans 'Revert' %}</button>
+</form>

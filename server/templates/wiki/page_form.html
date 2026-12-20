@@ -11,18 +11,9 @@
 
 {% block content %}
     <div class="wiki-form">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb small">
-                <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
-                {% for ancestor in ancestors %}
-                    <li class="breadcrumb-item"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.title|default:ancestor.slug }}</a></li>
-                {% endfor %}
-                {% if wiki_page and wiki_page.slug != 'home' %}
-                    <li class="breadcrumb-item"><a href="{{ wiki_page.get_absolute_url }}">{{ revision.title }}</a></li>
-                {% endif %}
-                <li class="breadcrumb-item active" aria-current="page">{{ heading }}</li>
-            </ol>
-        </nav>
+        <div class="wiki-bar">
+            {% include 'wiki/_crumbs.html' %}
+        </div>
 
         <header class="wiki-header">
             <h1>{{ heading }}</h1>
@@ -41,6 +32,17 @@
             {% csrf_token %}
 
             {% bootstrap_form form %}
+
+            {% if siblings %}
+                <details class="wiki-siblings mb-3">
+                    <summary class="small">{% trans 'Current order of the neighbouring pages' %}</summary>
+                    <ol class="small mb-0">
+                        {% for sibling in siblings %}
+                            <li{% if sibling.pk == wiki_page.pk %} class="fw-semibold"{% endif %}><span class="text-body-secondary">{{ sibling.position|default_if_none:"—" }}</span> {{ sibling.title|default:sibling.slug }}</li>
+                        {% endfor %}
+                    </ol>
+                </details>
+            {% endif %}
 
             <div id="wiki-editor" class="wiki-editor-bar d-none"
                  data-preview-url="{% url 'wiki_preview' %}"
@@ -75,7 +77,7 @@
 
             <div class="d-flex justify-content-end gap-2">
                 <a class="btn btn-outline-secondary" href="{% if wiki_page %}{{ wiki_page.get_absolute_url }}{% else %}{% url 'wiki_home' %}{% endif %}">{% trans 'Cancel' %}</a>
-                <button type="submit" class="btn btn-success">{% trans 'Save' %}</button>
+                <button type="submit" class="btn btn-success"{% if form.has_no_place %} disabled{% endif %}>{% trans 'Save' %}</button>
             </div>
         </form>
     </div>

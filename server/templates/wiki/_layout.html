@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block footer_search %}
+{% endblock %}
+
+{% block additional_js %}
+    <script src="{% static 'js/wiki_nav.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <div class="wiki-bar">
+        {% include 'wiki/_crumbs.html' %}
+        {% if request.resolver_match.url_name == 'wiki_all_pages' %}
+            <span class="wiki-bar-index" aria-current="page">{% trans 'All pages' %}</span>
+        {% else %}
+            <a class="wiki-bar-index" href="{% url 'wiki_all_pages' %}">{% trans 'All pages' %}</a>
+        {% endif %}
+        <div class="wiki-bar-tools">
+            <form class="wiki-search input-group input-group-sm" action="{% url 'wiki_search' %}" method="get" role="search">
+                <input class="form-control" type="search" name="q" value="{{ query|default:'' }}" placeholder="{% trans 'Search the wiki' %}" aria-label="{% trans 'Search the wiki' %}"{% if request.resolver_match.url_name == 'wiki_search' and not query %} autofocus{% endif %}>
+                <button class="btn btn-outline-secondary" type="submit">{% trans 'Search' %}</button>
+            </form>
+            {% if tree_items %}
+                <button type="button" class="btn btn-sm btn-outline-secondary wiki-nav-toggle" aria-expanded="false" aria-controls="wiki-nav-body" hidden>
+                    {% trans 'Pages' %}
+                </button>
+            {% endif %}
+        </div>
+    </div>
+    <div class="row g-4 g-lg-5">
+        {% if tree_items %}
+            <aside class="col-md-4 col-lg-3 wiki-aside">
+                {% include 'wiki/_sidebar.html' %}
+            </aside>
+        {% endif %}
+        <div class="{% if tree_items %}col-md-8 col-lg-9{% else %}col-12{% endif %} wiki-main">
+            {% block wiki_notice %}
+                {% if user.is_authenticated and not wiki_editing_enabled %}
+                    <div class="alert alert-warning">{% trans 'Wiki editing is temporarily disabled' %}</div>
+                {% endif %}
+            {% endblock %}
+            <div class="wiki-body">
+                {% block wiki_main %}
+                {% endblock %}
+            </div>
+            {% include 'wiki/_footer.html' %}
+        </div>
+    </div>
+{% endblock %}

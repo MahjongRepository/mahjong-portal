@@ -1,42 +1,42 @@
-{% extends 'base.html' %}
+{% extends 'wiki/_layout.html' %}
 {% load i18n %}
 
 {% block title %}
-    {% trans 'Wiki' %}
+    {% if wiki_page or other_versions %}{{ slug }}{% else %}{% trans 'Page not found' %}{% endif %}
 {% endblock %}
 
-{% block content %}
-    <div class="row g-4 g-lg-5">
-        <div class="col-md-8 col-lg-9">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small">
-                    <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">{{ slug }}</li>
-                </ol>
-            </nav>
-
-            <header class="wiki-header">
-                <h1>{{ slug }}</h1>
-            </header>
-            <div class="wiki-empty">
-                {% if wiki_page %}
-                    <p>{% trans 'This page was deleted.' %}</p>
-                    <div class="d-flex gap-2">
-                        {% if user.is_superuser %}
-                            <a class="btn btn-success" href="{% url 'wiki_page_edit' slug %}">{% trans 'Restore' %}</a>
-                        {% endif %}
-                        <a class="btn btn-outline-secondary" href="{% url 'wiki_page_history' slug %}">{% trans 'History' %}</a>
-                    </div>
-                {% else %}
-                    <p>{% trans 'This page has no version in this language yet.' %}</p>
-                    {% if user.is_authenticated %}
-                        <a class="btn btn-success" href="{% url 'wiki_page_translate' slug %}">{% trans 'Create' %}</a>
-                    {% endif %}
+{% block wiki_main %}
+    <header class="wiki-header">
+        <h1>{% if wiki_page or other_versions %}{{ slug }}{% else %}{% trans 'Page not found' %}{% endif %}</h1>
+    </header>
+    <div class="wiki-empty">
+        {% if wiki_page %}
+            <p>{% trans 'This page was deleted.' %}</p>
+            <div class="d-flex gap-2">
+                {% if user.is_superuser and wiki_editing_enabled %}
+                    <a class="btn btn-success" href="{% url 'wiki_page_edit' slug %}">{% trans 'Restore' %}</a>
                 {% endif %}
+                <a class="btn btn-outline-secondary" href="{% url 'wiki_page_history' slug %}">{% trans 'History' %}</a>
             </div>
-        </div>
-        <aside class="col-md-4 col-lg-3">
-            {% include 'wiki/_sidebar.html' %}
-        </aside>
+        {% elif other_versions %}
+            <p>{% trans 'This page has no version in this language yet.' %}</p>
+            <ul class="list-unstyled">
+                {% for name, url in other_versions %}
+                    <li><a href="{{ url }}">{% blocktrans %}Read it in {{ name }}{% endblocktrans %}</a></li>
+                {% endfor %}
+            </ul>
+            {% if user.is_authenticated and wiki_editing_enabled %}
+                <a class="btn btn-success" href="{% url 'wiki_page_translate' slug %}">{% trans 'Translate' %}</a>
+            {% endif %}
+        {% else %}
+            <p>{% blocktrans %}There is no page at the address “{{ slug }}”.{% endblocktrans %}</p>
+            <ul class="wiki-recovery">
+                <li><a href="{% url 'wiki_search' %}?q={{ slug|urlencode }}">{% blocktrans %}Search the wiki for “{{ slug }}”{% endblocktrans %}</a></li>
+                <li><a href="{% url 'wiki_all_pages' %}">{% trans 'Browse all pages' %}</a></li>
+            </ul>
+            {% if user.is_authenticated and can_create and wiki_editing_enabled %}
+                <a class="btn btn-success" href="{% url 'wiki_page_translate' slug %}">{% trans 'Create' %}</a>
+            {% endif %}
+        {% endif %}
     </div>
 {% endblock %}

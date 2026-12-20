@@ -4,6 +4,7 @@ from django.urls import path
 
 from wiki.views import (
     all_changes,
+    all_pages,
     page_create,
     page_delete,
     page_detail,
@@ -12,6 +13,7 @@ from wiki.views import (
     page_history,
     page_revert,
     preview,
+    search,
     wiki_home,
 )
 
@@ -20,6 +22,8 @@ urlpatterns = [
     path("new/", page_create, name="wiki_page_create"),
     path("changes/", all_changes, name="wiki_all_changes"),
     path("preview/", preview, name="wiki_preview"),
+    path("pages/", all_pages, name="wiki_all_pages"),
+    path("search/", search, name="wiki_search"),
     path("<slug:slug>/", page_detail, name="wiki_page"),
     path("<slug:slug>/create/", page_create, name="wiki_page_translate"),
     path("<slug:slug>/edit/", page_edit, name="wiki_page_edit"),

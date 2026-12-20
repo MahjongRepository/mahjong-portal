@@ -1,33 +1,26 @@
-{% extends 'base.html' %}
+{% extends 'wiki/_layout.html' %}
 {% load i18n %}
 
 {% block title %}
     {% trans 'All changes' %}
 {% endblock %}
 
-{% block content %}
+{% block wiki_main %}
     <div>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb small">
-                <li class="breadcrumb-item"><a href="{% url 'wiki_home' %}">{% trans 'Wiki' %}</a></li>
-                <li class="breadcrumb-item active d-none d-md-block" aria-current="page">{% trans 'All changes' %}</li>
-            </ol>
-        </nav>
-
         <header class="wiki-header">
             <h1>{% trans 'All changes' %}</h1>
         </header>
 
         {% if page_obj %}
-            <div class="table-responsive-sm">
-                <table class="table table-hover align-middle wiki-history">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle wiki-history wiki-changes">
                     <thead>
                     <tr>
                         <th scope="col">{% trans 'Page' %}</th>
-                        <th scope="col">{% trans 'Author' %}</th>
+                        <th scope="col" class="d-none d-md-table-cell">{% trans 'Author' %}</th>
                         <th scope="col" class="d-none d-md-table-cell">{% trans 'Date' %}</th>
                         <th scope="col" class="d-none d-md-table-cell">{% trans 'Comment' %}</th>
-                        <th scope="col"></th>
+                        <th scope="col" class="d-none d-md-table-cell"></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -36,14 +29,18 @@
                             <td>
                                 <a href="{{ revision.page.get_absolute_url }}">{{ revision.title }}</a>
                                 <span class="text-body-secondary small">#{{ revision.number }}</span>{% if revision.deleted %} <span class="badge text-bg-danger">{% trans 'Deleted' %}</span>{% endif %}
+                                <div class="d-md-none small text-body-secondary wiki-change-meta">
+                                    <div>{% include 'wiki/_revision_author.html' %} · <span class="text-nowrap">{{ revision.created_on|date:"SHORT_DATETIME_FORMAT" }}</span></div>
+                                    {% if revision.comment %}<div>{{ revision.comment }}</div>{% endif %}
+                                    <a href="{% url 'wiki_page_diff' revision.page.slug revision.number %}">{% trans 'Changes' %}</a>
+                                </div>
                             </td>
-                            <td>
+                            <td class="d-none d-md-table-cell">
                                 {% include 'wiki/_revision_author.html' %}
-                                <div class="d-md-none small text-body-secondary">{{ revision.created_on|date:"SHORT_DATETIME_FORMAT" }}{% if revision.comment %}: {{ revision.comment }}{% endif %}</div>
                             </td>
                             <td class="d-none d-md-table-cell text-nowrap">{{ revision.created_on|date:"SHORT_DATETIME_FORMAT" }}</td>
                             <td class="d-none d-md-table-cell text-body-secondary">{{ revision.comment }}</td>
-                            <td class="text-end">
+                            <td class="d-none d-md-table-cell text-end">
                                 <a class="btn btn-sm btn-outline-secondary" href="{% url 'wiki_page_diff' revision.page.slug revision.number %}">{% trans 'Changes' %}</a>
                             </td>
                         </tr>

@@ -211,6 +211,7 @@
                 </form>
             </div>
             <div class="col text-end">
+                {% block footer_search %}
                 <form class="form-inline" action="{% url 'search' %}">
                     <div class="row">
                         <div class="col-lg-10 col-sm-6">
@@ -221,6 +222,7 @@
                         </div>
                     </div>
                 </form>
+                {% endblock %}
             </div>
         </div>
         <div class="row">
