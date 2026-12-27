@@ -19,13 +19,32 @@ from django.views.decorators.http import require_POST
 
 from wiki.diff import build_diff
 from wiki.forms import PageCreateForm, PageEditForm
-from wiki.models import HOME_SLUG, RESERVED_SLUGS, SLUG_MAX_LENGTH, Page, PageRevision, WikiSettings
+from wiki.models import (
+    HOME_SLUG,
+    MAX_CONTENT_LENGTH,
+    MAX_NEW_PAGES_PER_DAY,
+    RESERVED_SLUGS,
+    SLUG_MAX_LENGTH,
+    Page,
+    PageRevision,
+    WikiSettings,
+)
 from wiki.navigation import Crumb, PageTree, TreeItem
-from wiki.rendering import build_toc, render_markdown, render_page
+from wiki.rendering import build_toc, render_markdown, render_saved_page
 from wiki.search import search_pages
-from wiki.services import EditConflict, HasChildren, InvalidPlacement, PageExists, create_page, save_revision
+from wiki.services import (
+    EditConflict,
+    HasChildren,
+    InvalidPlacement,
+    NothingChanged,
+    PageExists,
+    TooManyNewPages,
+    create_page,
+    save_revision,
+)
 
 TOC_MIN_HEADINGS = 3
+REVISIONS_PER_PAGE = 50
 
 
 def wiki_pages() -> QuerySet[Page]:
@@ -44,6 +63,12 @@ def latest_revisions(language: str, slug: str) -> QuerySet[PageRevision]:
 def require_restore_permission(request: HttpRequest, latest: PageRevision) -> None:
     if latest.deleted and not request.user.is_superuser:
         raise PermissionDenied
+
+
+def require_loaded_revision(base_number: int, latest: PageRevision) -> None:
+    """The permission checks looked at `latest`, so a save based on any other revision has not been checked."""
+    if base_number != latest.number:
+        raise EditConflict
 
 
 def require_editing_enabled(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
@@ -80,7 +105,7 @@ def root_crumbs() -> list[Crumb]:
 
 def show_page(request: HttpRequest, wiki_page: Page, revision: PageRevision) -> HttpResponse:
     tree = PageTree(wiki_page.language)
-    rendered = render_page(revision.content)
+    rendered = render_saved_page(revision.content)
     subpages = [(child, len(tree.children.get(child.pk, []))) for child in tree.children.get(wiki_page.pk, [])]
     toc = build_toc(rendered.headings) if len(rendered.headings) >= TOC_MIN_HEADINGS else []
     return render(
@@ -216,6 +241,9 @@ def page_create(request: HttpRequest, slug: str | None = None) -> HttpResponse:
             )
         except PageExists:
             form.add_error(None, _("A page with this address already exists"))
+        except TooManyNewPages:
+            message = _("You can create at most %(max)s pages in 24 hours. Try again later.")
+            form.add_error(None, message % {"max": MAX_NEW_PAGES_PER_DAY})
         except InvalidPlacement as error:
             form.add_error("parent" if "parent" in form.fields else None, str(error))
         else:
@@ -277,6 +305,7 @@ def page_edit(request: HttpRequest, slug: str) -> HttpResponse:
         return render(request, "wiki/page_form.html", {**context, "form": form})
 
     try:
+        require_loaded_revision(base_number=form.cleaned_data["base_number"], latest=latest)
         save_revision(
             page=wiki_page,
             base_number=form.cleaned_data["base_number"],
@@ -290,8 +319,14 @@ def page_edit(request: HttpRequest, slug: str) -> HttpResponse:
     except InvalidPlacement as error:
         form.add_error("parent", str(error))
         return render(request, "wiki/page_form.html", {**context, "form": form})
+    except NothingChanged:
+        form.add_error(None, _("You have not changed anything"))
+        return render(request, "wiki/page_form.html", {**context, "form": form})
     except EditConflict:
         latest = wiki_page.latest_revision()
+        if latest is None:
+            raise Http404 from None
+
         data = request.POST.copy()
         data["base_number"] = latest.number
         return render(
@@ -311,8 +346,13 @@ def page_edit(request: HttpRequest, slug: str) -> HttpResponse:
 
 @login_required
 @require_POST
+@require_editing_enabled
 def preview(request: HttpRequest) -> HttpResponse:
-    return HttpResponse(render_markdown(request.POST.get("content", "")))
+    content = request.POST.get("content", "")
+    if len(content) > MAX_CONTENT_LENGTH:
+        return HttpResponse(status=413)
+
+    return HttpResponse(render_markdown(content))
 
 
 def all_changes(request: HttpRequest) -> HttpResponse:
@@ -332,10 +372,18 @@ def placement(revision: PageRevision) -> tuple[int | None, int | None]:
 
 
 def render_history(request: HttpRequest, wiki_page: Page, error: str | None = None, status: int = 200) -> HttpResponse:
-    revisions = list(wiki_page.revisions.select_related("author__attached_player").defer("content"))
+    history = wiki_page.revisions.select_related("author__attached_player").defer("content")
+    current = history.first()
+    if current is None:
+        raise Http404
+
+    page_obj = Paginator(history, REVISIONS_PER_PAGE).get_page(request.GET.get("page"))
+    offset = page_obj.start_index() - 1
+    shown_and_next_older = list(history[offset : offset + REVISIONS_PER_PAGE + 1])
+    revisions = shown_and_next_older[:REVISIONS_PER_PAGE]
     moved = {
         newer.number
-        for newer, older in zip(revisions, revisions[1:], strict=False)
+        for newer, older in zip(shown_and_next_older, shown_and_next_older[1:], strict=False)
         if placement(newer) != placement(older)
     }
     tree = PageTree(wiki_page.language)
@@ -345,14 +393,15 @@ def render_history(request: HttpRequest, wiki_page: Page, error: str | None = No
         {
             "page": "wiki",
             "wiki_page": wiki_page,
+            "page_obj": page_obj,
             "revisions": revisions,
             "moved_numbers": moved,
-            "show_titles": len({revision.title for revision in revisions}) > 1,
-            "current": revisions[0],
-            "can_revert": request.user.is_authenticated and (request.user.is_superuser or not revisions[0].deleted),
+            "show_titles": any(revision.title != current.title for revision in revisions),
+            "current": current,
+            "can_revert": request.user.is_authenticated and (request.user.is_superuser or not current.deleted),
             "error": error,
             "redirect_to": wiki_page.get_absolute_url(),
-            "crumbs": build_crumbs(tree=tree, page=wiki_page, page_title=revisions[0].title),
+            "crumbs": build_crumbs(tree=tree, page=wiki_page, page_title=current.title),
             **nav_context(tree=tree, page=wiki_page),
         },
         status=status,
@@ -404,12 +453,20 @@ def page_revert(request: HttpRequest, slug: str, number: int) -> HttpResponse:
     except (KeyError, ValueError):
         return HttpResponseBadRequest()
 
-    wiki_page = get_object_or_404(wiki_pages(), language=get_language(), slug=slug)
+    latest = latest_revisions(language=get_language(), slug=slug).first()
+    if latest is None:
+        raise Http404
+
+    wiki_page = latest.page
     target = get_object_or_404(wiki_page.revisions, number=number)
-    require_restore_permission(request=request, latest=wiki_page.latest_revision())
+    require_restore_permission(request=request, latest=latest)
+    if len(target.content) > MAX_CONTENT_LENGTH:
+        error = _("Revision %(number)s is too long to be restored") % {"number": number}
+        return render_history(request=request, wiki_page=wiki_page, error=error, status=409)
 
     comment = _("Reverted to revision %(number)s") % {"number": number}
     try:
+        require_loaded_revision(base_number=base_number, latest=latest)
         save_revision(
             page=wiki_page,
             base_number=base_number,
@@ -422,6 +479,9 @@ def page_revert(request: HttpRequest, slug: str, number: int) -> HttpResponse:
         )
     except EditConflict:
         error = _("The page was changed by someone else; nothing was reverted")
+        return render_history(request=request, wiki_page=wiki_page, error=error, status=409)
+    except NothingChanged:
+        error = _("The page is already the same as revision %(number)s") % {"number": number}
         return render_history(request=request, wiki_page=wiki_page, error=error, status=409)
     except InvalidPlacement as error:
         message = _("%(reason)s. Edit the page to choose where it goes.") % {"reason": str(error).rstrip(".")}
@@ -438,11 +498,11 @@ def page_delete(request: HttpRequest, slug: str) -> HttpResponse:
     if slug == HOME_SLUG:
         raise Http404
 
-    wiki_page = get_object_or_404(wiki_pages(), language=get_language(), slug=slug)
-    latest = wiki_page.latest_revision()
-    if latest.deleted:
+    latest = latest_revisions(language=get_language(), slug=slug).first()
+    if latest is None or latest.deleted:
         raise Http404
 
+    wiki_page = latest.page
     if request.method == "POST":
         try:
             base_number = int(request.POST["base_number"])

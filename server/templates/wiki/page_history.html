@@ -68,5 +68,18 @@
                 </tbody>
             </table>
         </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="d-flex justify-content-between">
+                {% if page_obj.has_previous %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'wiki_page_history' wiki_page.slug %}?page={{ page_obj.previous_page_number }}">{% trans 'Newer changes' %}</a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+                {% if page_obj.has_next %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'wiki_page_history' wiki_page.slug %}?page={{ page_obj.next_page_number }}">{% trans 'Older changes' %}</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </div>
 {% endblock %}

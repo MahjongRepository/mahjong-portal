@@ -4,20 +4,20 @@ import html
 import re
 import secrets
 from dataclasses import dataclass
-from functools import partial
+from functools import lru_cache, partial
 from html.parser import HTMLParser
 from xml.etree.ElementTree import Element
 
 import markdown
 import nh3
-from django.conf import settings
 from django.utils.safestring import SafeString, mark_safe
 from markdown.extensions import Extension
-from markdown.inlinepatterns import InlineProcessor
+from markdown.extensions.tables import TableProcessor
+from markdown.inlinepatterns import InlineProcessor, LinkInlineProcessor
 from markdown.treeprocessors import Treeprocessor
 
-TILES_NOTATION = r"[0-9mpszx_=-]{1,100}"
-TILES_FILE = ".svg?h=40"
+from wiki.tiles import TILES_NOTATION, draw_tiles, parse_tiles
+
 TILES_TAG = r"\{\{t:(" + TILES_NOTATION + r")\}\}"
 
 ROW_ID_PREFIX = "term-"
@@ -28,6 +28,10 @@ ENTITY = re.compile(r"&#?\w+;")
 HEADING_TAGS = ("h1", "h2", "h3", "h4", "h5", "h6")
 TOC_LEVELS = (2, 3)
 TABLE_WRAPPER_CLASS = "wiki-table"
+MAX_LINK_TARGET_LENGTH = 2000
+MAX_TABLE_CELLS = 10_000
+MAX_TILES = 5000
+RENDERED_PAGES_KEPT = 64
 BLOCK_TAGS = frozenset(
     {
         "article",
@@ -98,21 +102,122 @@ class RenderedPage:
     headings: list[Heading]
 
 
-def build_tiles_url(notation: str) -> str:
-    return f"{settings.WIKI_TILES_URL}{notation}{TILES_FILE}"
-
-
 class TilesProcessor(InlineProcessor):
-    def handleMatch(self, m: re.Match[str], data: str) -> tuple[Element, int, int]:
+    """Puts an image that names a drawing in place of the tiles: the drawing itself would not pass the sanitizer."""
+
+    def __init__(self, md: markdown.Markdown, render_token: str, drawings: list[str]) -> None:
+        super().__init__(TILES_TAG, md)
+        self.render_token = render_token
+        self.drawings = drawings
+        self.tile_count = 0
+
+    def handleMatch(self, m: re.Match[str], data: str) -> tuple[Element | None, int | None, int | None]:
+        tiles = parse_tiles(m.group(1))
+        if tiles is None or self.tile_count + len(tiles) > MAX_TILES:
+            return None, None, None
+
+        self.tile_count += len(tiles)
         image = Element("img")
-        image.set("src", build_tiles_url(m.group(1)))
-        image.set("alt", m.group(1))
+        image.set("src", f"{self.render_token}{len(self.drawings)}")
+        self.drawings.append(draw_tiles(notation=m.group(1), tiles=tiles))
         return image, m.start(0), m.end(0)
 
 
 class TilesExtension(Extension):
+    def __init__(self, render_token: str, drawings: list[str]) -> None:
+        super().__init__()
+        self.render_token = render_token
+        self.drawings = drawings
+
     def extendMarkdown(self, md: markdown.Markdown) -> None:
-        md.inlinePatterns.register(TilesProcessor(TILES_TAG, md), "wiki_tiles", 175)
+        md.inlinePatterns.register(TilesProcessor(md, self.render_token, self.drawings), "wiki_tiles", 175)
+
+
+class LinkParser:
+    """Finds the text and target of a link without rescanning the whole paragraph for every link.
+
+    Markdown replaces each link it has parsed and starts over on the new string, so its own scan is
+    quadratic. Only the text after a link decides where its brackets close, and that text stays the same.
+    """
+
+    def __init__(self, processor: LinkInlineProcessor) -> None:
+        self.parse_target = processor.getLink
+        self.scanned = ""
+        self.closing: list[int | None] = [None]
+
+    def get_text(self, data: str, index: int) -> tuple[str, int, bool]:
+        rest = data[index:]
+        if not self.scanned.endswith(rest):
+            self.scanned = rest
+            self.closing = find_closing_brackets(rest)
+
+        start = len(self.scanned) - len(rest)
+        end = self.closing[start]
+        if end is None:
+            return rest, len(data), False
+
+        return rest[: end - start], index + end - start + 1, True
+
+    def get_link(self, data: str, index: int) -> tuple[str, str | None, int, bool]:
+        """Markdown reports a negative end for some targets with an unclosed quote; reject it to keep the text after."""
+        target = data[index : index + MAX_LINK_TARGET_LENGTH]
+        href, title, length, handled = self.parse_target(target, 0)
+        return href, title, index + length, handled and length > 0
+
+
+def find_closing_brackets(text: str) -> list[int | None]:
+    """For each index, the position of the "]" that closes a "[" standing right before that index."""
+    closing: list[int | None] = [None] * (len(text) + 1)
+    enclosing: list[int] = []
+    for position in range(len(text) - 1, -1, -1):
+        if text[position] == "]":
+            enclosing.append(position)
+        elif text[position] == "[" and enclosing:
+            enclosing.pop()
+
+        closing[position] = enclosing[-1] if enclosing else None
+
+    return closing
+
+
+class LinkParserExtension(Extension):
+    def extendMarkdown(self, md: markdown.Markdown) -> None:
+        for processor in md.inlinePatterns:
+            if isinstance(processor, LinkInlineProcessor):
+                parser = LinkParser(processor)
+                processor.getText = parser.get_text
+                processor.getLink = parser.get_link
+
+
+class LimitedTableProcessor(TableProcessor):
+    """Leaves a table as text once the page has too many cells: every short row is filled up to the header's width."""
+
+    def __init__(self, md: markdown.Markdown) -> None:
+        super().__init__(md.parser, {"use_align_attribute": False})
+        self.cell_count = 0
+
+    def test(self, parent: Element, block: str) -> bool:
+        return super().test(parent, block) and self.cell_count + self.count_cells(block) <= MAX_TABLE_CELLS
+
+    def run(self, parent: Element, blocks: list[str]) -> None:
+        self.cell_count += self.count_cells(blocks[0])
+        super().run(parent, blocks)
+
+    def count_cells(self, block: str) -> int:
+        return len(self.separator) * len(block.split("\n"))
+
+
+class LimitedSyntaxExtension(Extension):
+    """Turns off raw HTML and reference links: the wiki does not use them, and a short text could make a huge page."""
+
+    def extendMarkdown(self, md: markdown.Markdown) -> None:
+        md.preprocessors.deregister("html_block")
+        md.inlinePatterns.deregister("html")
+        md.parser.blockprocessors.deregister("reference")
+        for name in ("reference", "image_reference", "short_reference", "short_image_ref"):
+            md.inlinePatterns.deregister(name)
+
+        md.parser.blockprocessors.register(LimitedTableProcessor(md), "table", 75)
 
 
 def visible_text(md: markdown.Markdown, text: str) -> str:
@@ -176,6 +281,7 @@ class HeadingIdsProcessor(Treeprocessor):
             for element in root.iter()
             if element.get("id", "").startswith(self.render_token)
         }
+        last_suffixes: dict[str, int] = {}
         for element in root.iter():
             if element.tag not in HEADING_TAGS:
                 continue
@@ -189,10 +295,9 @@ class HeadingIdsProcessor(Treeprocessor):
                 anchor = f"{HEADING_ID_PREFIX}{anchor}"
 
             unique = anchor
-            counter = 1
             while unique in used_ids:
-                counter += 1
-                unique = f"{anchor}-{counter}"
+                last_suffixes[anchor] = last_suffixes.get(anchor, 1) + 1
+                unique = f"{anchor}-{last_suffixes[anchor]}"
 
             used_ids.add(unique)
             element.set("id", f"{self.render_token}{unique}")
@@ -213,8 +318,7 @@ class HeadingIdsExtension(Extension):
 
 def filter_attribute(render_token: str, tag: str, attribute: str, value: str) -> str | None:
     if tag == "img" and attribute == "src":
-        is_tiles = re.fullmatch(re.escape(settings.WIKI_TILES_URL) + TILES_NOTATION + re.escape(TILES_FILE), value)
-        return value if is_tiles else None
+        return value if value.startswith(render_token) else None
 
     if attribute == "id":
         return value.removeprefix(render_token) if value.startswith(render_token) else None
@@ -225,11 +329,14 @@ def filter_attribute(render_token: str, tag: str, attribute: str, value: str) ->
 def render_page(text: str) -> RenderedPage:
     render_token = secrets.token_hex(16)
     headings: list[Heading] = []
+    drawings: list[str] = []
     extensions = [
         "tables",
         "fenced_code",
         "sane_lists",
-        TilesExtension(),
+        LinkParserExtension(),
+        LimitedSyntaxExtension(),
+        TilesExtension(render_token, drawings),
         TableRowIdsExtension(render_token),
         HeadingIdsExtension(render_token, headings),
     ]
@@ -240,7 +347,13 @@ def render_page(text: str) -> RenderedPage:
         attribute_filter=partial(filter_attribute, render_token),
         link_rel="noopener noreferrer nofollow ugc",
     )
-    return RenderedPage(html=mark_safe(wrap_tables(cleaned)), headings=headings)
+    drawn = re.sub(rf'<img src="{render_token}(\d+)">', lambda match: drawings[int(match[1])], cleaned)
+    return RenderedPage(html=mark_safe(wrap_tables(drawn)), headings=headings)
+
+
+@lru_cache(maxsize=RENDERED_PAGES_KEPT)
+def render_saved_page(text: str) -> RenderedPage:
+    return render_page(text)
 
 
 def wrap_tables(html: str) -> str:
@@ -262,6 +375,8 @@ class TextExtractor(HTMLParser):
             self.parts.append(" ")
         elif tag == "img":
             self.parts.append(dict(attrs).get("alt") or "")
+        elif tag == "svg":
+            self.parts.append(dict(attrs)["aria-label"])
 
     def handle_endtag(self, tag: str) -> None:
         if tag in BLOCK_TAGS:

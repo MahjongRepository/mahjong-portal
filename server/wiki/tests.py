@@ -1,18 +1,51 @@
 # -*- coding: utf-8 -*-
 
+import re
+import sys
 import threading
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import timedelta
 from functools import partial
-from unittest import skipUnless
+from importlib import import_module
+from types import FrameType
+from unittest import mock, skipUnless
 
+import markdown
+from django.contrib.auth.models import Permission
+from django.contrib.staticfiles import finders
 from django.db import connection
-from django.test import TestCase, TransactionTestCase, override_settings
+from django.http import HttpResponse
+from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
 from account.models import User
 from player.models import Player
-from wiki.diff import build_diff
-from wiki.models import Page, PageRevision, WikiSettings
+from wiki.admin import PageAdmin
+from wiki.diff import MAX_DIFF_LINES, build_diff
+from wiki.models import MAX_CONTENT_LENGTH, MAX_NEW_PAGES_PER_DAY, Page, PageRevision, WikiSettings
+from wiki.rendering import MAX_TILES, LinkParserExtension, render_page, render_saved_page
 from wiki.search import Snippet
+from wiki.services import delete_permanently
+from wiki.tiles import MAX_TILES_IN_ROW, draw_tiles, parse_tiles
+
+
+@contextmanager
+def run_after(target: str, action: Callable[[], object]) -> Iterator[None]:
+    """Run `action` once, right after the first call of `target`: what another request does in between."""
+    module, name = target.rsplit(".", 1)
+    original = getattr(import_module(module), name)
+    pending = [action]
+
+    def wrapper(*args: object, **kwargs: object) -> object:
+        result = original(*args, **kwargs)
+        if pending:
+            pending.pop()()
+        return result
+
+    with mock.patch(target, wrapper):
+        yield
 
 
 class PageRevisionAuthorDisplayTestCase(TestCase):
@@ -81,21 +114,17 @@ class WikiViewsTestCase(TestCase):
         content = (
             "![tile](/static/tile.png)\n"
             '<img src="/online/x/">\n'
-            '<img src="http://tiles.test/api/../admin/1m.svg">\n'
-            "hand {{t:123m406p_x77zx_3-3=3m}} and `{{t:1m}}` and {{t:1q}}"
+            "hand {{t:123m}} and `{{t:1m}}` and {{t:1q}} {{t:8z}} {{t:5m}}"
         )
         self.create_page(language="en", slug="rules", content=content)
 
-        with self.settings(WIKI_TILES_URL="http://tiles.test/api/"):
-            response = self.client.get("/en/wiki/rules/")
+        response = self.client.get("/en/wiki/rules/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<p><img alt="tile">\n<img>\n<img>\nhand <img')
-        self.assertContains(
-            response, '<img alt="123m406p_x77zx_3-3=3m" src="http://tiles.test/api/123m406p_x77zx_3-3=3m.svg?h=40">'
-        )
+        self.assertContains(response, '<p><img alt="tile">\n&lt;img src="/online/x/"&gt;\nhand <svg class="wiki-tiles"')
+        self.assertContains(response, '<use href="/static/img/tiles.svg#t-5m"', count=1)
         self.assertContains(response, "<code>{{t:1m}}</code>")
-        self.assertContains(response, "{{t:1q}}")
+        self.assertContains(response, "{{t:1q}} {{t:8z}} <svg")
 
     def test_page_detail_with_table_expect_row_ids_from_first_cell(self):
         content = (
@@ -117,24 +146,18 @@ class WikiViewsTestCase(TestCase):
         self.assertContains(response, '<tr id="term-живая-стена">', count=1)
         self.assertContains(response, "<tr id=", count=3)
 
-    def test_page_detail_with_raw_html_ids_expect_only_generated_row_ids_kept(self):
+    def test_page_detail_with_raw_html_expect_shown_as_text(self):
         content = (
-            '<table><tbody><tr id="navbar"><td>x</td></tr><tr id="term-яку"><td>other</td></tr></tbody></table>\n\n'
-            '<p id="term-p">text</p>\n\n'
-            "| Term | Meaning |\n|---|---|\n| Яку | Условие |\n| <b>A</b> &amp; B | Entity |\n"
+            '<p id="navbar">text</p>\n\n| Term | Meaning |\n|---|---|\n| Яку | Условие |\n| <b>A</b> &amp; B | x |\n'
         )
         self.create_page(language="en", slug="rules", content=content)
 
         response = self.client.get("/en/wiki/rules/")
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "<td>x</td>")
-        self.assertContains(response, "<tr><td>other</td></tr>")
+        self.assertContains(response, '&lt;p id="navbar"&gt;text&lt;/p&gt;')
+        self.assertContains(response, "<td>&lt;b&gt;A&lt;/b&gt; &amp; B</td>")
         self.assertContains(response, '<tr id="term-яку">\n<td>Яку</td>')
-        self.assertContains(response, '<tr id="term-a-b">')
-        self.assertContains(response, "<tr id=", count=2)
-        self.assertNotContains(response, 'id="navbar"')
-        self.assertNotContains(response, 'id="term-p"')
+        self.assertNotContains(response, '<p id="navbar"')
 
     def test_page_detail_in_other_language_expect_404(self):
         self.create_page(language="en", slug="rules", content="text")
@@ -325,9 +348,10 @@ class WikiEditingDisabledTestCase(TestCase):
             self.client.post("/en/wiki/other/create/", {"title": "Other", "content": "text"}),
             self.client.post("/en/wiki/rules/revert/1/", {"base_number": 2}),
             self.client.post("/en/wiki/rules/delete/", {"base_number": 2}),
+            self.client.post("/en/wiki/preview/", {"content": "text"}),
         ]
 
-        self.assertEqual([response.status_code for response in responses], [403] * 7)
+        self.assertEqual([response.status_code for response in responses], [403] * 8)
         self.assertTemplateUsed(responses[0], "wiki/editing_disabled.html")
         self.assertContains(responses[0], "Wiki editing is temporarily disabled", count=2, status_code=403)
         self.assertEqual(list(self.page.revisions.values_list("number", "content")), [(2, "second"), (1, "first")])
@@ -682,11 +706,20 @@ class WikiHierarchyTestCase(TestCase):
 
         results = list(response.context["results"])
         self.assertEqual([result.page.slug for result in results], ["tanyao", "rules"])
-        self.assertEqual(results[1].snippet, Snippet(before="All about ", match="tanyao", after=" hands 234m"))
-        self.assertContains(response, "All about <mark>tanyao</mark> hands 234m")
+        self.assertEqual(results[1].snippet, Snippet(before="all about ", match="tanyao", after=" hands 234m"))
+        self.assertContains(response, "all about <mark>tanyao</mark> hands 234m")
         self.assertContains(response, "2 pages found")
         self.assertContains(response, 'type="search"', count=1)
         self.assertContains(response, 'name="q" value="tanyao"', count=1)
+
+    def test_search_expect_no_page_rendered(self):
+        self.save_content(self.rules, "All about tanyao")
+
+        with mock.patch("wiki.rendering.render_page") as render:
+            response = self.client.get("/en/wiki/search/", {"q": "about"})
+
+        self.assertEqual([result.page.slug for result in response.context["results"]], ["rules"])
+        render.assert_not_called()
 
     def test_search_with_other_case_cyrillic_and_yo_expect_match(self):
         ru_page = Page.objects.create(language="ru", slug="glossary")
@@ -732,7 +765,7 @@ class WikiHierarchyTestCase(TestCase):
         self.assertEqual(list(hidden), [])
         self.assertEqual(list(self.client.get("/en/wiki/search/", {"q": "rules see"}).context["results"]), [])
         self.assertEqual(
-            [(result.page.slug, str(result.snippet)) for result in visible], [("rules", "See this page and red five.")]
+            [(result.page.slug, str(result.snippet)) for result in visible], [("rules", "see this page and red five.")]
         )
 
     def test_superuser_edit_deleted_page_expect_restored(self):
@@ -845,8 +878,7 @@ class WikiHierarchyTestCase(TestCase):
         from wiki.services import save_revision
 
         deep = self.tanyao
-        for depth in range(6):
-            deep = self.create_page(slug=f"chain-{depth}", title=f"Chain {depth}", parent=deep)
+        deep = self.create_page(slug="deepest", title="Deepest", parent=deep)
         mover = self.create_page(slug="mover", title="Mover", parent=self.rules)
 
         counts = []
@@ -866,6 +898,389 @@ class WikiHierarchyTestCase(TestCase):
 
         self.assertEqual(counts[0], counts[1])
         self.assertEqual(Page.objects.get(pk=mover.pk).parent_id, deep.pk)
+
+    def test_edit_race_with_superuser_delete_expect_409_and_page_stays_deleted(self):
+        self.client.force_login(self.user)
+        delete = partial(PageRevision.objects.create, page=self.tanyao, number=2, title="Tanyao", deleted=True)
+
+        with run_after("wiki.views.PageTree", delete):
+            edit = self.client.post(
+                "/en/wiki/tanyao/edit/", {"parent": "yaku", "title": "Tanyao", "content": "back", "base_number": 2}
+            )
+
+        self.assertEqual(edit.status_code, 409)
+        self.assertTrue(self.tanyao.latest_revision().deleted)
+
+    def test_revert_race_with_superuser_delete_expect_409_and_page_stays_deleted(self):
+        self.client.force_login(self.user)
+        delete = partial(PageRevision.objects.create, page=self.tanyao, number=2, title="Tanyao", deleted=True)
+
+        with run_after("wiki.views.require_restore_permission", delete):
+            revert = self.client.post("/en/wiki/tanyao/revert/1/", {"base_number": 2})
+
+        self.assertEqual(revert.status_code, 409)
+        self.assertTrue(self.tanyao.latest_revision().deleted)
+
+    def test_edit_race_with_superuser_move_expect_409_and_new_place_kept(self):
+        self.client.force_login(self.user)
+        other = self.create_page(slug="strategy", title="Strategy", parent=None)
+
+        def move() -> None:
+            PageRevision.objects.create(page=self.rules, number=2, title="Rules", content="text", parent=other)
+            Page.objects.filter(pk=self.rules.pk).update(parent=other)
+
+        with run_after("wiki.views.PageTree", move):
+            edit = self.client.post("/en/wiki/rules/edit/", {"title": "Rules", "content": "new", "base_number": 2})
+
+        self.assertEqual(edit.status_code, 409)
+        self.rules.refresh_from_db()
+        self.assertEqual(self.rules.parent, other)
+
+    def test_save_without_changes_expect_no_revision(self):
+        PageRevision.objects.create(page=self.tanyao, number=2, title="Tanyao", content="a\nb", parent=self.yaku)
+        PageRevision.objects.create(page=self.tanyao, number=3, title="Tanyao", content="a\nb", parent=self.yaku)
+        self.client.force_login(self.user)
+
+        edit = self.client.post(
+            "/en/wiki/tanyao/edit/", {"parent": "yaku", "title": "Tanyao", "content": "a\r\nb", "base_number": 3}
+        )
+        revert = self.client.post("/en/wiki/tanyao/revert/2/", {"base_number": 3})
+
+        self.assertContains(edit, "You have not changed anything")
+        self.assertContains(revert, "The page is already the same as revision 2", status_code=409)
+        self.assertEqual(self.tanyao.revisions.count(), 3)
+
+    def test_content_over_limit_expect_rejected_everywhere(self):
+        too_long = "x" * (MAX_CONTENT_LENGTH + 1)
+        PageRevision.objects.filter(page=self.tanyao).update(content=too_long)
+        PageRevision.objects.create(page=self.tanyao, number=2, title="Tanyao", content="short", parent=self.yaku)
+        self.client.force_login(self.user)
+
+        create = self.client.post("/en/wiki/new/", {"slug": "a", "parent": "yaku", "title": "A", "content": too_long})
+        edit = self.client.post(
+            "/en/wiki/tanyao/edit/", {"parent": "yaku", "title": "T", "content": too_long, "base_number": 2}
+        )
+        revert = self.client.post("/en/wiki/tanyao/revert/1/", {"base_number": 2})
+        preview = self.client.post("/en/wiki/preview/", {"content": too_long})
+        at_limit = self.client.post("/en/wiki/preview/", {"content": too_long[1:]})
+
+        self.assertIn("content", create.context["form"].errors)
+        self.assertNotIn("maxlength", str(create.context["form"]["content"]))
+        self.assertIn("content", edit.context["form"].errors)
+        self.assertEqual((revert.status_code, preview.status_code, at_limit.status_code), (409, 413, 200))
+        self.assertEqual(self.tanyao.latest_revision().number, 2)
+
+    def test_new_pages_over_daily_limit_expect_rejected_until_a_day_passes_and_superuser_exempt(self):
+        PageRevision.objects.update(author=None)
+        for number in range(MAX_NEW_PAGES_PER_DAY):
+            page = self.create_page(slug=f"page-{number}", title="Page", parent=self.yaku)
+            page.revisions.update(author=self.user)
+
+        def create(slug: str) -> HttpResponse:
+            return self.client.post("/en/wiki/new/", {"slug": slug, "parent": "yaku", "title": "A", "content": "x"})
+
+        self.client.force_login(self.make_admin())
+        by_admin = create("by-admin")
+        self.client.force_login(self.user)
+        over_limit = create("over-limit")
+        first = PageRevision.objects.filter(page__slug="page-0")
+        first.update(created_on=timezone.now() - timedelta(days=1, minutes=1))
+        next_day = create("next-day")
+
+        self.assertEqual((by_admin.status_code, over_limit.status_code, next_day.status_code), (302, 200, 302))
+        self.assertContains(over_limit, "You can create at most 20 pages in 24 hours.")
+        self.assertFalse(Page.objects.filter(slug="over-limit").exists())
+
+    def test_nesting_over_limit_expect_rejected_for_create_and_for_move_with_subpages(self):
+        fourth = self.create_page(slug="fourth", title="Fourth", parent=self.tanyao)
+        fifth = self.create_page(slug="fifth", title="Fifth", parent=fourth)
+        group = self.create_page(slug="group", title="Group", parent=self.rules)
+        self.create_page(slug="leaf", title="Leaf", parent=group)
+        self.client.force_login(self.user)
+
+        create = self.client.post("/en/wiki/new/", {"slug": "a", "parent": "fifth", "title": "A", "content": "x"})
+        move = {"title": "Group", "content": "text", "base_number": 1}
+        too_deep = self.client.post("/en/wiki/group/edit/", {**move, "parent": "fourth"})
+        fits = self.client.post("/en/wiki/group/edit/", {**move, "parent": "tanyao"})
+
+        self.assertContains(create, "Pages can be nested at most 5 levels deep")
+        self.assertContains(too_deep, "Pages can be nested at most 5 levels deep")
+        self.assertEqual(fits.status_code, 302)
+        self.assertEqual(fifth.children.count(), 0)
+
+    def test_parent_choices_expect_indented_titles_without_full_paths(self):
+        self.client.force_login(self.user)
+
+        choices = self.client.get("/en/wiki/new/").context["form"].fields["parent"].choices
+
+        self.assertEqual(
+            list(choices),
+            [("", "—"), ("rules", "Rules"), ("yaku", "\u2003Yaku"), ("tanyao", "\u2003\u2003Tanyao")],
+        )
+
+    def test_parent_choices_with_same_titles_expect_addresses_added(self):
+        self.create_page(slug="yaku-general", title="General", parent=self.yaku)
+        self.create_page(slug="rules-general", title="General", parent=self.rules)
+        self.client.force_login(self.user)
+
+        labels = [label for _slug, label in self.client.get("/en/wiki/new/").context["form"].fields["parent"].choices]
+
+        self.assertIn("\u2003General (rules-general)", labels)
+        self.assertIn("\u2003\u2003General (yaku-general)", labels)
+        self.assertIn("\u2003Yaku", labels)
+
+    def test_refused_revert_on_second_history_page_expect_same_page_shown(self):
+        PageRevision.objects.bulk_create(
+            PageRevision(page=self.tanyao, number=number, title="Tanyao", content="text", parent=self.yaku)
+            for number in range(2, 53)
+        )
+        self.client.force_login(self.user)
+        history = self.client.get("/en/wiki/tanyao/history/", {"page": 2})
+        refused = self.client.post("/en/wiki/tanyao/revert/1/?page=2", {"base_number": 52})
+
+        self.assertContains(history, 'action="/en/wiki/tanyao/revert/1/?page=2"', count=2)
+        self.assertEqual(refused.status_code, 409)
+        self.assertEqual(refused.context["page_obj"].number, 2)
+
+    def test_history_over_one_page_expect_pages_and_move_seen_across_the_boundary(self):
+        PageRevision.objects.bulk_create(
+            PageRevision(page=self.tanyao, number=number, title="Tanyao", content=str(number), parent=self.rules)
+            for number in range(2, 52)
+        )
+
+        first = self.client.get("/en/wiki/tanyao/history/")
+        second = self.client.get("/en/wiki/tanyao/history/", {"page": 2})
+
+        self.assertEqual([revision.number for revision in first.context["revisions"]], list(range(51, 1, -1)))
+        self.assertEqual(first.context["moved_numbers"], {2})
+        self.assertContains(first, 'href="/en/wiki/tanyao/history/?page=2"')
+        self.assertEqual([revision.number for revision in second.context["revisions"]], [1])
+        self.assertEqual(second.context["current"].number, 51)
+
+    def test_history_page_with_only_old_titles_expect_titles_shown(self):
+        PageRevision.objects.bulk_create(
+            PageRevision(page=self.tanyao, number=number, title="Renamed", content=str(number), parent=self.yaku)
+            for number in range(2, 52)
+        )
+
+        second = self.client.get("/en/wiki/tanyao/history/", {"page": 2})
+
+        self.assertEqual([revision.title for revision in second.context["revisions"]], ["Tanyao"])
+        self.assertTrue(second.context["show_titles"])
+
+    def test_edit_changing_line_separator_expect_saved(self):
+        PageRevision.objects.create(page=self.tanyao, number=2, title="Tanyao", content="a\u2028b", parent=self.yaku)
+        self.client.force_login(self.user)
+
+        edit = self.client.post(
+            "/en/wiki/tanyao/edit/", {"parent": "yaku", "title": "Tanyao", "content": "a\nb", "base_number": 2}
+        )
+
+        self.assertEqual(edit.status_code, 302)
+        self.assertEqual(self.tanyao.latest_revision().content, "a\nb")
+
+    def test_diff_with_too_many_lines_expect_message_instead_of_diff(self):
+        PageRevision.objects.create(page=self.tanyao, number=2, title="Tanyao", content="x\n" * (MAX_DIFF_LINES + 1))
+
+        response = self.client.get("/en/wiki/tanyao/diff/2/")
+
+        self.assertContains(response, "The text is too long to show the changes.")
+        self.assertNotContains(response, "wiki-diff")
+
+    def test_admin_delete_expect_only_superuser_and_no_home_or_page_with_subpages(self):
+        staff = User.objects.create_user(username="staff@example.com", email="staff@example.com", password=None)
+        staff.is_staff = True
+        staff.save()
+        staff.user_permissions.set(Permission.objects.filter(content_type__app_label="wiki"))
+        home = Page.objects.get(language="en", slug="home")
+
+        def delete(page: Page) -> int:
+            return self.client.post(f"/admin/wiki/page/{page.pk}/delete/", {"post": "yes"}).status_code
+
+        self.client.force_login(staff)
+        by_staff = delete(self.tanyao)
+        admin = self.make_admin()
+        User.objects.filter(pk=admin.pk).update(is_staff=True)
+        self.client.force_login(admin)
+        by_admin = [delete(home), delete(self.yaku), delete(self.tanyao)]
+
+        self.assertEqual((by_staff, by_admin), (403, [403, 403, 302]))
+        self.assertFalse(PageRevision.objects.filter(page_id=self.tanyao.pk).exists())
+        self.assertEqual(self.client.get("/en/wiki/tanyao/diff/1/").status_code, 404)
+        self.assertEqual(Page.objects.filter(pk__in=[home.pk, self.yaku.pk]).count(), 2)
+
+    def test_admin_delete_with_editing_disabled_expect_403(self):
+        admin = self.make_admin()
+        User.objects.filter(pk=admin.pk).update(is_staff=True)
+        self.client.force_login(admin)
+        WikiSettings.objects.update(editing_enabled=False)
+
+        response = self.client.post(f"/admin/wiki/page/{self.tanyao.pk}/delete/", {"post": "yes"})
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Page.objects.filter(pk=self.tanyao.pk).exists())
+
+    def test_admin_delete_of_former_parent_expect_move_kept_in_history(self):
+        former = self.create_page(slug="former", title="Former", parent=self.rules)
+        PageRevision.objects.create(page=self.tanyao, number=2, title="Tanyao", content="x", parent=former)
+        PageRevision.objects.create(page=self.tanyao, number=3, title="Tanyao", content="x", parent=self.yaku)
+
+        delete_permanently(former)
+
+        self.assertContains(self.client.get("/en/wiki/tanyao/diff/3/"), "a deleted page")
+        self.assertEqual(self.client.get("/en/wiki/tanyao/history/").context["moved_numbers"], {2, 3})
+
+    def test_admin_bulk_delete_with_late_subpage_expect_nothing_deleted(self):
+        leaf = self.create_page(slug="leaf", title="Leaf", parent=self.rules)
+        admin = self.make_admin()
+        User.objects.filter(pk=admin.pk).update(is_staff=True)
+        self.client.force_login(admin)
+        data = {"action": "delete_selected", "_selected_action": [leaf.pk, self.tanyao.pk], "post": "yes"}
+
+        def add_subpage(*_args: object) -> None:
+            self.create_page(slug="late", title="Late", parent=self.tanyao)
+
+        with mock.patch.object(PageAdmin, "log_deletions", side_effect=add_subpage):
+            response = self.client.post("/admin/wiki/page/", data)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Page.objects.filter(pk__in=[leaf.pk, self.tanyao.pk]).count(), 2)
+
+    def test_admin_bulk_delete_expect_pages_deleted_unless_one_has_subpages(self):
+        leaf = self.create_page(slug="leaf", title="Leaf", parent=self.rules)
+        admin = self.make_admin()
+        User.objects.filter(pk=admin.pk).update(is_staff=True)
+        self.client.force_login(admin)
+
+        def delete(*pages: Page) -> None:
+            data = {"action": "delete_selected", "_selected_action": [page.pk for page in pages], "post": "yes"}
+            self.client.post("/admin/wiki/page/", data)
+
+        delete(self.yaku, leaf)
+        after_refused = Page.objects.filter(pk__in=[self.yaku.pk, leaf.pk]).count()
+        delete(self.tanyao, leaf)
+
+        self.assertEqual(after_refused, 2)
+        self.assertFalse(Page.objects.filter(pk__in=[self.tanyao.pk, leaf.pk]).exists())
+
+
+class WikiRenderingLimitsTestCase(SimpleTestCase):
+    def test_same_saved_page_twice_expect_rendered_once(self):
+        with mock.patch("wiki.rendering.markdown.markdown", return_value="<p>x</p>") as render:
+            pages = [render_saved_page("text rendered only by this test") for _ in range(2)]
+
+        self.assertEqual(render.call_count, 1)
+        self.assertEqual([page.html for page in pages], ["<p>x</p>"] * 2)
+
+    def test_repeated_headings_expect_numbered_ids(self):
+        rendered = render_page("## A\n\n## A 2\n\n## A\n\n## A")
+
+        self.assertEqual([heading.anchor for heading in rendered.headings], ["a", "a-2", "a-3", "a-4"])
+
+    def test_links_expect_same_html_as_plain_markdown(self):
+        text = (
+            '[a [b] c](/x "t") ![i](/y) [d][r] [r] [open [e](/z(1)) `[f](g)` [h](<i j>) [k](\n\n'
+            '[l](/m) and [n](/o)\n\n[r]: /ref "T"'
+        )
+        extensions = ["tables", "fenced_code", "sane_lists"]
+
+        self.assertEqual(
+            markdown.markdown(text, extensions=[*extensions, LinkParserExtension()]),
+            markdown.markdown(text, extensions=extensions),
+        )
+
+    def test_link_with_unclosed_quote_expect_following_text_kept(self):
+        html = render_page('[a](b"[c](d) the end').html
+
+        self.assertIn("the end", html)
+
+    def test_wide_tables_with_short_rows_expect_cells_limited(self):
+        table = "|a" * 100 + "|\n" + "|-" * 100 + "|\n" + "|\n" * 58
+
+        html = render_page("\n".join([table] * 5)).html
+
+        self.assertEqual(html.count("<table>"), 1)
+        self.assertEqual(html.count("<td>"), 5800)
+
+    def test_short_text_expect_no_huge_html(self):
+        texts = {
+            "reference": "[x]: /" + "u" * 2000 + "\n\n" + "[x], " * 400,
+            "many tags": "<div><p>" + "".join(f"<b title={number}>" for number in range(200)) + "<p>x" * 400,
+            "long tag": '<b title="' + "t" * 2000 + '">' + "<p>x" * 400,
+        }
+
+        for name, text in texts.items():
+            with self.subTest(name=name):
+                self.assertLess(len(render_page(text).html), 5 * len(text))
+
+    def test_long_link_expect_kept(self):
+        self.assertIn("<a href=", render_page("[hand](https://tenhou.net/6/#json=" + "x" * 1900 + ")").html)
+
+    def test_repeated_links_and_headings_expect_work_linear_in_length(self):
+        def count_lines(text: str) -> int:
+            lines = 0
+
+            def trace(_frame: FrameType, event: str, _arg: object) -> Callable:
+                nonlocal lines
+                lines += event == "line"
+                return trace
+
+            previous = sys.gettrace()
+            sys.settrace(trace)
+            try:
+                render_page(text)
+            finally:
+                sys.settrace(previous)
+
+            return lines
+
+        with mock.patch("wiki.rendering.MAX_LINK_TARGET_LENGTH", 100):
+            for unit in ("[a](b) ", "[](", "# a\n\n"):
+                with self.subTest(unit=unit):
+                    self.assertLess(count_lines(unit * 800), 2.5 * count_lines(unit * 400))
+
+
+@override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
+class WikiTilesTestCase(SimpleTestCase):
+    def test_row_with_gap_back_sideways_and_added_tiles_expect_drawn_on_one_baseline(self):
+        notation = "1mx_3-3=p"
+
+        svg = draw_tiles(notation=notation, tiles=parse_tiles(notation))
+
+        size = 'width="30" height="40"/>'
+        self.assertEqual(
+            svg,
+            '<svg class="wiki-tiles" width="114" height="61" viewBox="0 0 114 61" role="img" aria-label="1mx_3-3=p">'
+            f'<use href="/static/img/tiles.svg#t-1m" x="0" y="21" {size}'
+            f'<use href="/static/img/tiles.svg#t-back" x="31" y="21" {size}'
+            f'<use href="/static/img/tiles.svg#t-3p" transform="translate(114 31) rotate(90)" {size}'
+            f'<use href="/static/img/tiles.svg#t-3p" transform="translate(114 0) rotate(90)" {size}</svg>',
+        )
+
+    def test_mark_after_suit_expect_same_as_before_it(self):
+        self.assertEqual(parse_tiles("3m-3m="), parse_tiles("3-3=m"))
+        self.assertIsNotNone(parse_tiles("3-3=m"))
+
+    def test_invalid_notation_expect_none(self):
+        too_many = "1" * (MAX_TILES_IN_ROW + 1) + "m"
+
+        for notation in ("1", "m", "_", "0z", "8z", "3=m", "33=m", "3-3=3=m", "3-_3=m", "3--m", "1x2m", too_many):
+            with self.subTest(notation=notation):
+                self.assertIsNone(parse_tiles(notation))
+
+    def test_every_tile_expect_present_in_static_file(self):
+        with open(finders.find("img/tiles.svg"), encoding="utf-8") as file:
+            symbols = set(re.findall(r'<symbol id="t-([^"]+)"', file.read()))
+
+        tiles = parse_tiles("0123456789m0123456789p") + parse_tiles("0123456789s1234567zx")
+
+        self.assertEqual({tile.symbol for tile in tiles}, symbols)
+
+    def test_too_many_tiles_on_page_expect_rest_left_as_text(self):
+        html = render_page("{{t:1111111111m}} " * (MAX_TILES // 10 + 1)).html
+
+        self.assertEqual(html.count("<use "), MAX_TILES)
+        self.assertEqual(html.count("{{t:"), 1)
 
 
 @skipUnless(connection.vendor == "postgresql", "row locks need PostgreSQL")
