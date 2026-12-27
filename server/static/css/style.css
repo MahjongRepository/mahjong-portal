@@ -639,7 +639,7 @@ html:has(.wiki-content) {
     background-color: var(--bs-warning-bg-subtle);
 }
 
-.wiki-content img {
+.wiki-content .wiki-tiles {
     max-width: 100%;
     height: auto;
     vertical-align: middle;
@@ -667,7 +667,7 @@ html:has(.wiki-content) {
     border-collapse: collapse;
 }
 
-.wiki-content table img {
+.wiki-content table .wiki-tiles {
     max-width: none;
     width: auto;
     height: 2.5rem;
@@ -719,15 +719,15 @@ html:has(.wiki-content) {
 }
 
 @media (max-width: 767.98px) {
-    .wiki-content table img {
+    .wiki-content table .wiki-tiles {
         height: 1.75rem;
     }
 
-    .wiki-content table:has(img):not(:has(tr > :nth-child(3))) :is(thead, tbody, tr, th, td) {
+    .wiki-content table:has(.wiki-tiles):not(:has(tr > :nth-child(3))) :is(thead, tbody, tr, th, td) {
         display: block;
     }
 
-    .wiki-content table:has(img):not(:has(tr > :nth-child(3))) td + td {
+    .wiki-content table:has(.wiki-tiles):not(:has(tr > :nth-child(3))) td + td {
         border-top: 0;
     }
 }
@@ -776,11 +776,6 @@ html:has(.wiki-content) {
 .wiki-content pre code {
     padding: 0;
     background: none;
-}
-
-.wiki-content img {
-    max-width: 100%;
-    height: auto;
 }
 
 .wiki-content hr {

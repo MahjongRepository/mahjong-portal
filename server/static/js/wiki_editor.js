@@ -159,6 +159,12 @@
         body.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]").value);
         try {
             const response = await fetch(bar.dataset.previewUrl, {method: "POST", body: body, redirect: "error"});
+            if (response.status === 413) {
+                if (request === previewRequest) {
+                    preview.textContent = bar.dataset.tooLong;
+                }
+                return;
+            }
             if (!response.ok) {
                 throw new Error(String(response.status));
             }

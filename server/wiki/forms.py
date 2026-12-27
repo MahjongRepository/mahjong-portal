@@ -2,12 +2,16 @@
 
 import re
 import unicodedata
+from collections import Counter
 
 from django import forms
+from django.core.validators import MaxLengthValidator
 from django.utils.translation import gettext_lazy as _
 
 from utils.general import transliteration_table
-from wiki.models import MAX_POSITION, RESERVED_SLUGS, SLUG_MAX_LENGTH, Page
+from wiki.models import MAX_CONTENT_LENGTH, MAX_POSITION, RESERVED_SLUGS, SLUG_MAX_LENGTH, Page
+
+INDENT = "\u2003"
 
 
 def slug_from_title(title: str) -> str:
@@ -17,12 +21,16 @@ def slug_from_title(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", unaccented).strip("-")[:SLUG_MAX_LENGTH].rstrip("-")
 
 
-def build_path_choices(parent_choices: list[tuple[Page, int]]) -> list[tuple[str, str]]:
-    path: list[str] = []
+def build_indented_choices(parent_choices: list[tuple[Page, int]]) -> list[tuple[str, str]]:
+    title_counts = Counter(page.title for page, _depth in parent_choices)
     choices = []
     for page, depth in parent_choices:
-        path = path[:depth] + [page.title or page.slug]
-        choices.append((page.slug, " › ".join(path)))
+        title = page.title or page.slug
+        if title_counts[page.title] > 1:
+            title = f"{title} ({page.slug})"
+
+        choices.append((page.slug, INDENT * depth + title))
+
     return choices
 
 
@@ -46,6 +54,7 @@ class PageContentForm(forms.Form):
             attrs={"rows": 22, "class": "font-monospace wiki-editor", "placeholder": _("Page text in Markdown")}
         ),
         strip=False,
+        validators=[MaxLengthValidator(MAX_CONTENT_LENGTH)],
     )
     comment = forms.CharField(
         label=_("Comment"),
@@ -75,7 +84,7 @@ class PageContentForm(forms.Form):
 
         self.parent_pages = {page.slug: page for page, _depth in parent_choices}
         root_choice = [("", _("— top level: a new section —"))] if allow_root else [("", "—")]
-        self.fields["parent"].choices = root_choice + build_path_choices(parent_choices)
+        self.fields["parent"].choices = root_choice + build_indented_choices(parent_choices)
         self.fields["parent"].required = not allow_root
         self.has_no_place = not allow_root and not parent_choices
         if self.has_no_place:

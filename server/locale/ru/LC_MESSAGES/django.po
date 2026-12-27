@@ -2991,3 +2991,35 @@ msgstr "Редактирование вики временно отключен�
 #: templates/wiki/editing_disabled.html
 msgid "Pages can be read, but they cannot be created or changed right now. Try again later."
 msgstr "Страницы можно читать, но создавать и изменять их сейчас нельзя. Попробуйте позже."
+
+#: wiki/services.py
+#, python-format
+msgid "Pages can be nested at most %(max)s levels deep"
+msgstr "Вложенность страниц не может быть больше %(max)s уровней"
+
+#: wiki/views.py
+msgid "You have not changed anything"
+msgstr "Вы ничего не изменили"
+
+#: wiki/views.py
+#, python-format
+msgid "Revision %(number)s is too long to be restored"
+msgstr "Версия %(number)s слишком длинная, её нельзя восстановить"
+
+#: wiki/views.py
+#, python-format
+msgid "The page is already the same as revision %(number)s"
+msgstr "Страница уже совпадает с версией %(number)s"
+
+#: templates/wiki/page_diff.html
+msgid "The text is too long to show the changes."
+msgstr "Текст слишком длинный, показать изменения нельзя."
+
+#: templates/wiki/page_form.html
+msgid "The text is too long to preview"
+msgstr "Текст слишком длинный для предпросмотра"
+
+#: wiki/views.py
+#, python-format
+msgid "You can create at most %(max)s pages in 24 hours. Try again later."
+msgstr "За 24 часа можно создать не больше %(max)s страниц. Попробуйте позже."

@@ -36,6 +36,10 @@
             </dl>
         {% endif %}
 
-        <pre class="wiki-diff">{% for cls, line in diff_lines %}<span class="diff-{{ cls }}">{{ line }}</span>{% endfor %}</pre>
+        {% if diff_lines is None %}
+            <div class="alert alert-warning">{% trans 'The text is too long to show the changes.' %}</div>
+        {% else %}
+            <pre class="wiki-diff">{% for cls, line in diff_lines %}<span class="diff-{{ cls }}">{{ line }}</span>{% endfor %}</pre>
+        {% endif %}
     </div>
 {% endblock %}

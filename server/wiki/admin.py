@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 
 from django.contrib import admin
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest
 
-from wiki.models import Page, PageRevision, WikiSettings
+from wiki.models import HOME_SLUG, Page, PageRevision, WikiSettings
+from wiki.services import HasChildren, delete_permanently, has_live_children
 
 
 class PageRevisionInline(admin.TabularInline):
@@ -47,7 +50,21 @@ class PageAdmin(admin.ModelAdmin):
         return False
 
     def has_delete_permission(self, request: HttpRequest, obj: Page | None = None) -> bool:
-        return False
+        if not request.user.is_superuser or not WikiSettings.is_editing_enabled():
+            return False
+
+        return obj is None or (obj.slug != HOME_SLUG and not has_live_children(obj))
+
+    def delete_model(self, request: HttpRequest, obj: Page) -> None:
+        try:
+            delete_permanently(obj)
+        except HasChildren as error:
+            raise PermissionDenied from error
+
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet[Page]) -> None:
+        with transaction.atomic():
+            for page in queryset:
+                self.delete_model(request, page)
 
 
 class WikiSettingsAdmin(admin.ModelAdmin):

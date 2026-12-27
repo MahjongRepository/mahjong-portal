@@ -14,6 +14,9 @@ HOME_SLUG = "home"
 SLUG_MAX_LENGTH = 100
 RESERVED_SLUGS = {"new", "changes", "preview", "pages", "search"}
 MAX_POSITION = 2147483647
+MAX_CONTENT_LENGTH = 50_000
+MAX_DEPTH = 5
+MAX_NEW_PAGES_PER_DAY = 20
 
 
 def normalize_search_text(text: str) -> str:
@@ -59,7 +62,8 @@ class PageRevision(BaseModel):
     deleted = models.BooleanField(_("Deleted"), default=False)
     parent = models.ForeignKey(
         Page,
-        on_delete=models.SET_NULL,
+        on_delete=models.DO_NOTHING,
+        db_constraint=False,
         null=True,
         blank=True,
         related_name="+",

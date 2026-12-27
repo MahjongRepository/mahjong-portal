@@ -1,15 +1,12 @@
 # -*- coding: utf-8 -*-
 
-import unicodedata
 from dataclasses import dataclass
 
 from django.core.paginator import Page as PaginatorPage
 from django.core.paginator import Paginator
-from django.db.models import OuterRef, Subquery
 
-from wiki.models import Page, PageRevision, normalize_search_text
+from wiki.models import Page, normalize_search_text
 from wiki.navigation import PageTree
-from wiki.rendering import page_text
 
 RESULTS_PER_PAGE = 20
 SNIPPET_RADIUS = 90
@@ -32,27 +29,12 @@ class SearchResult:
     snippet: Snippet | None
 
 
-def fold_with_offsets(text: str) -> tuple[str, list[int]]:
-    folded: list[str] = []
-    offsets: list[int] = []
-    for index, char in enumerate(text):
-        for folded_char in char.casefold().replace("ё", "е"):
-            folded.append(folded_char)
-            offsets.append(index)
-
-    return "".join(folded), offsets
-
-
-def build_snippet(content: str, query: str) -> Snippet | None:
-    text = " ".join(unicodedata.normalize("NFKC", page_text(content)).split())
-    needle = normalize_search_text(query)
-    folded, offsets = fold_with_offsets(text)
-    found = folded.find(needle)
-    if not needle or found < 0:
+def build_snippet(text: str, needle: str) -> Snippet | None:
+    index = text.find(needle)
+    if index < 0:
         return None
 
-    index = offsets[found]
-    match_end = offsets[found + len(needle) - 1] + 1
+    match_end = index + len(needle)
 
     start = max(0, index - SNIPPET_RADIUS)
     space = text.find(" ", start, index)
@@ -71,8 +53,7 @@ def build_snippet(content: str, query: str) -> Snippet | None:
     )
 
 
-def find_page_ids(tree: PageTree, query: str) -> list[int]:
-    needle = normalize_search_text(query)
+def find_page_ids(tree: PageTree, needle: str) -> list[int]:
     title_hits = sorted(
         (page for page in tree.pages.values() if needle in normalize_search_text(page.title or page.slug)),
         key=lambda page: (not normalize_search_text(page.title or "").startswith(needle), page.title or "", page.slug),
@@ -91,19 +72,14 @@ def find_page_ids(tree: PageTree, query: str) -> list[int]:
 
 
 def search_pages(tree: PageTree, query: str, page_number: str | None) -> PaginatorPage:
-    results = Paginator(find_page_ids(tree=tree, query=query), RESULTS_PER_PAGE).get_page(page_number)
-    latest_content = PageRevision.objects.filter(page=OuterRef("pk")).order_by("-number").values("content")[:1]
-    contents = dict(
-        Page.objects.filter(pk__in=list(results.object_list))
-        .order_by()
-        .annotate(content=Subquery(latest_content))
-        .values_list("pk", "content")
-    )
+    needle = normalize_search_text(query)
+    results = Paginator(find_page_ids(tree=tree, needle=needle), RESULTS_PER_PAGE).get_page(page_number)
+    texts = dict(Page.objects.filter(pk__in=list(results.object_list)).order_by().values_list("pk", "search_text"))
     results.object_list = [
         SearchResult(
             page=tree.pages[pk],
             path=tree.ancestors(tree.pages[pk]),
-            snippet=build_snippet(contents.get(pk) or "", query),
+            snippet=build_snippet(text=texts.get(pk, ""), needle=needle),
         )
         for pk in results.object_list
     ]
