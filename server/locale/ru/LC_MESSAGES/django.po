@@ -830,6 +830,10 @@ msgstr ""
 msgid "Yagi Keiji Cup"
 msgstr "Кубок Яги Кэйдзи"
 
+#: templates/base.html:134
+msgid "Play on Ronin"
+msgstr "Сыграть на Ronin"
+
 #: templates/base.html:154
 msgid "Django admin"
 msgstr "Django админка"

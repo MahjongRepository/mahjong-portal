@@ -18,6 +18,21 @@ a {
     }
 }
 
+[data-bs-theme="light"] .ronin-logo { color: #dee2e6; }
+[data-bs-theme="dark"]  .ronin-logo { color: #dee2e6; }
+
+#ronin-link:hover {
+  color: #e6ebe9;
+}
+
+.ronin-spot {
+   margin-right: 20px;
+}
+
+#ronin-link {
+	color: #7bb88a;
+}
+
 .languageChange select {
     width: 150px;
     margin-right: 20px;
